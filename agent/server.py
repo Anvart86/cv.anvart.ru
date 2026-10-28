@@ -85,7 +85,7 @@ SUGGESTIONS = {"open_3d", "download_pdf", "contacts"}
 
 
 class _CorpusParser(HTMLParser):
-    """Берёт текст только из размеченных блоков: section[id] и [data-agent-id].
+    """Берёт текст только из размеченных блоков: section[id], шапка header.header и [data-agent-id].
 
     Скрипты, стили, svg, кнопки и всё вне разметки (виджет агента, JSON-LD, вьювер) в корпус
     не попадают — иначе агент начнёт цитировать собственный интерфейс.
@@ -110,6 +110,9 @@ class _CorpusParser(HTMLParser):
             skip = True
         if tag == "section" and a.get("id") in SECTIONS:
             sec, card = a["id"], None
+        elif tag == "header" and "header" in (a.get("class") or "").split():
+            # шапка: должность, город, «Готов к переезду». В SECTIONS не добавлять — у шапки нет id, scroll_to уйдёт в пустоту
+            sec, card = "header", None
         if a.get("data-agent-id"):
             card = a["data-agent-id"]
         self.stack.append((tag, sec, card, skip))
