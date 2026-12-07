@@ -114,6 +114,7 @@ class _PageParser(HTMLParser):
         self.lang: str | None = None
         self.sections: list[str] = []
         self.cards: dict[str, list[str]] = {}
+        self.articles: dict[str, int] = {}
         self.h2_count = 0
         self.updated: tuple[int, int, int] | None = None
         self.hreflang: dict[str, str] = {}
@@ -122,6 +123,9 @@ class _PageParser(HTMLParser):
         self._section_stack: list[str | None] = []
         self._in_updated = False
         self._updated_parts: list[str] = []
+
+    def _current_section(self) -> str:
+        return next((item for item in reversed(self._section_stack) if item), "")
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name: value or "" for name, value in attrs}
@@ -147,6 +151,11 @@ class _PageParser(HTMLParser):
             if section_id:
                 self.sections.append(section_id)
                 self.cards.setdefault(section_id, [])
+                self.articles.setdefault(section_id, 0)
+
+        elif tag == "article":
+            section = self._current_section()
+            self.articles[section] = self.articles.get(section, 0) + 1
 
         elif tag == "h2":
             self.h2_count += 1
@@ -157,9 +166,7 @@ class _PageParser(HTMLParser):
 
         card_id = attributes.get("data-agent-id", "").strip()
         if card_id:
-            section = next(
-                (item for item in reversed(self._section_stack) if item), ""
-            )
+            section = self._current_section()
             self.cards.setdefault(section, []).append(card_id)
 
         if tag == "a" and self.switch is None:
@@ -189,6 +196,7 @@ def parse_page(path: str | Path) -> dict:
         "lang": parser.lang,
         "sections": parser.sections,
         "cards": parser.cards,
+        "articles": parser.articles,
         "h2": parser.h2_count,
         "updated": parser.updated,
         "hreflang": parser.hreflang,
@@ -277,29 +285,43 @@ def compare(ru: dict, en: dict) -> list[str]:
     if ru_total != en_total:
         problems.append(f"карточки: в ru {ru_total}, в en {en_total}")
 
+    ru_articles = ru.get("articles", {})
+    en_articles = en.get("articles", {})
+    article_sections = list(ru_articles) + [
+        section for section in en_articles if section not in ru_articles
+    ]
+    for section in article_sections:
+        ru_count = ru_articles.get(section, 0)
+        en_count = en_articles.get(section, 0)
+        if ru_count != en_count:
+            label = section or "без секции"
+            problems.append(f"article: в ru#{label} {ru_count}, в en {en_count}")
+
     ru_h2 = ru.get("h2")
     en_h2 = en.get("h2")
     if ru_h2 != en_h2:
         problems.append(f"h2: в ru {_show(ru_h2)}, в en {_show(en_h2)}")
 
-    if ru.get("updated") != en.get("updated"):
+    ru_updated = ru.get("updated")
+    en_updated = en.get("updated")
+    if ru_updated is None and en_updated is None:
+        problems.append("updated: нет ни в ru, ни в en")
+    elif ru_updated != en_updated:
         problems.append(
-            f"updated: ru {_iso_date(ru.get('updated'))}, "
-            f"en {_iso_date(en.get('updated'))}"
+            f"updated: ru {_iso_date(ru_updated)}, en {_iso_date(en_updated)}"
         )
 
-    # Пока hreflang не добавлен ни на одной странице, это не рассинхрон:
-    # так задача проверки структуры остаётся зелёной до появления SEO-блока.
-    ru_hreflang = ru.get("hreflang", {})
-    en_hreflang = en.get("hreflang", {})
-    if ru_hreflang or en_hreflang:
-        for page_hreflang in (ru_hreflang, en_hreflang):
-            for code, expected in HREFLANG_EXPECTED.items():
-                actual = page_hreflang.get(code)
-                if actual != expected:
-                    problems.append(
-                        f"hreflang: ожидалось {code}={expected}, получено {_show(actual)}"
-                    )
+    # Тройка hreflang обязательна на обеих страницах; до Task 3 русская
+    # страница честно красная. Одинаковые строки для двух страниц не дублируем.
+    for code, expected in HREFLANG_EXPECTED.items():
+        for page_hreflang in (ru.get("hreflang", {}), en.get("hreflang", {})):
+            actual = page_hreflang.get(code)
+            if actual != expected:
+                message = (
+                    f"hreflang: ожидалось {code}={expected}, получено {_show(actual)}"
+                )
+                if message not in problems:
+                    problems.append(message)
 
     for name, expected in CANONICAL_EXPECTED.items():
         page = ru if name == "ru" else en
