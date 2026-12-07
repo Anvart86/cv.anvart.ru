@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
         <loc>https://cv.anvart.ru/</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>monthly</changefreq>
         <priority>1.0</priority>
         <xhtml:link rel="alternate" hreflang="ru" href="https://cv.anvart.ru/"/>
@@ -12,7 +12,7 @@
     </url>
     <url>
         <loc>https://cv.anvart.ru/automation.html</loc>
-        <lastmod>2026-12-03</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <xhtml:link rel="alternate" hreflang="ru" href="https://cv.anvart.ru/automation.html"/>
     </url>
 </urlset>
