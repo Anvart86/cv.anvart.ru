@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Apply theme + arm scroll-reveal before first paint to avoid flash -->
+    <script>
+    (function () {
+        var root = document.documentElement;
+        try {
+            var t = localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            root.setAttribute('data-theme', t);
+        } catch (e) {}
+        // Only hide sections up-front when we can actually reveal them later
+        try {
+            if ('IntersectionObserver' in window &&
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                root.classList.add('js-reveal');
+            }
+        } catch (e) {}
+    })();
+    </script>
+    <title>Anvar Tukhvatullin — Head of Digital Construction</title>
+    <meta name="description" content="Anvar Tukhvatullin, Head of Digital Construction. A bill of quantities from BIM in a week instead of a month on developer projects. 1C USO, cost estimates and AI for the production and technical department (PTO).">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="canonical" href="https://anwar.kz/">
+    <link rel="alternate" hreflang="ru" href="https://cv.anvart.ru/">
+    <link rel="alternate" hreflang="en" href="https://anwar.kz/">
+    <link rel="alternate" hreflang="x-default" href="https://anwar.kz/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="120x120" href="/favicon-120.png">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="Anvar Tukhvatullin — Head of Digital Construction">
+    <meta property="og:description" content="Experience leading a developer's BIM department. Quantities and cost calculation from BIM, a classifier in 1C USO and automated checks for the PTO.">
+    <meta property="og:url" content="https://anwar.kz/">
+    <meta property="og:image" content="https://anwar.kz/og-image-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Anvar Tukhvatullin — Head of Digital Construction, BIM and AI">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ru_RU">
+    <meta property="profile:first_name" content="Anvar">
+    <meta property="profile:last_name" content="Tukhvatullin">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Anvar Tukhvatullin — Head of Digital Construction">
+    <meta name="twitter:description" content="Experience leading a developer's BIM department. Quantities and cost calculation from BIM, a classifier in 1C USO and automated checks for the PTO.">
+    <meta name="twitter:image" content="https://anwar.kz/og-image-en.png">
+    <meta name="twitter:image:alt" content="Anvar Tukhvatullin — Head of Digital Construction, BIM and AI">
+
+    <!-- Search engines verification -->
+    <meta name="yandex-verification" content="">
+    <meta name="google-site-verification" content="">
+    <meta name="geo.region" content="RU-CHE">
+    <meta name="geo.placename" content="Chelyabinsk, Russia">
+    <meta name="author" content="Anvar Tukhvatullin">
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "mainEntity": {
+            "@type": "Person",
+            "@id": "https://anwar.kz/#person",
+            "name": "Anvar Tukhvatullin",
+            "jobTitle": "Head of BIM Department",
+            "description": "I lead a developer's BIM department. I implement quantity and cost calculation from BIM, estimate automation and data checks before handover to 1C.",
+            "url": "https://anwar.kz/",
+            "image": "https://anwar.kz/photo.webp",
+            "telephone": "+79193453294",
+            "email": "tuhvatullin@mail.ru",
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Chelyabinsk",
+                "addressCountry": "RU"
+            },
+            "sameAs": [
+                "https://www.linkedin.com/in/anvar-tukhvatullin-b875a117a/",
+                "https://t.me/Anvart86"
+            ],
+            "subjectOf": {
+                "@type": "Article",
+                "url": "https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development"
+            },
+            "worksFor": {
+                "@type": "Organization",
+                "name": "Golos.Development",
+                "url": "https://golos.click/"
+            },
+            "alumniOf": {
+                "@type": "EducationalOrganization",
+                "name": "South Ural State University"
+            },
+            "knowsAbout": ["BIM", "5D BIM", "QTO", "AI", "LLM", "Autodesk Revit", "Revit API", "C#", "Python", "MCP", "1C ERP"]
+        }
+    }
+    </script>
+
+    <script defer src="/site-metrics.js"></script>
+
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <style>
+        /* Inter font (self-hosted) */
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url(/fonts/inter-cyrillic.woff2) format('woff2');
+            unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url(/fonts/inter-latin.woff2) format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+        :root {
+            --color-text: #030712;
+            --color-text-2: #374151;
+            --color-muted: #6b7280;
+            --color-border: #e5e7eb;
+            --color-bg: #ffffff;
+            --color-surface: #f3f4f6;
+            --color-surface-subtle: #f9fafb;
+            --color-surface-hover: #e5e7eb;
+            --color-accent: #111827;
+            --color-accent-hover: #374151;
+            --color-on-accent: #ffffff;
+            --color-link: #2563eb;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color-scheme: light;
+        }
+
+        html[data-theme="dark"] {
+            --color-text: #e6edf3;
+            --color-text-2: #c9d1d9;
+            --color-muted: #8b949e;
+            --color-border: #2a2f37;
+            --color-bg: #0d1117;
+            --color-surface: #1b212a;
+            --color-surface-subtle: #161b22;
+            --color-surface-hover: #262d38;
+            --color-accent: #e6edf3;
+            --color-accent-hover: #c9d1d9;
+            --color-on-accent: #0d1117;
+            --color-link: #6ea8fe;
+            color-scheme: dark;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--color-link);
+            outline-offset: 2px;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== SKIP LINK (a11y) ===== */
+        .skip-link {
+            position: absolute;
+            left: 0.5rem;
+            top: -3rem;
+            z-index: 10000;
+            padding: 0.5rem 1rem;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
+            border-radius: 0.375rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: top 0.15s ease;
+        }
+
+        .skip-link:focus {
+            top: 0.5rem;
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        html.js-reveal .section,
+        html.js-reveal .summary {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        html.js-reveal .section.is-visible,
+        html.js-reveal .summary.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            html.js-reveal .section,
+            html.js-reveal .summary {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+            .viewer-overlay,
+            body {
+                transition: none;
+            }
+            .viewer-spinner-icon {
+                animation: none;
+            }
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-text);
+            background: var(--color-bg);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 4rem 3rem;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+        }
+
+        .tagline {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-text-2);
+            margin-bottom: 0.5rem;
+            max-width: 400px;
+        }
+
+        .location {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--color-muted);
+        }
+
+        .location a {
+            color: inherit;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .location a:hover {
+            text-decoration: underline;
+        }
+
+        .location svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .header picture {
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 128px;
+            height: 128px;
+            border-radius: 0.5rem;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ===== CONTACTS ===== */
+        .contacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            padding-top: 0.75rem;
+        }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            color: var(--color-muted);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 0.375rem;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .contact-link:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text);
+        }
+
+        .contact-link svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ===== SUMMARY ===== */
+        .summary {
+            font-size: 0.9375rem;
+            color: var(--color-text-2);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        /* ===== SECTION ===== */
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== EXPERIENCE ===== */
+        .experience-item {
+            margin-bottom: 1.25rem;
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 0.125rem;
+        }
+
+        .company-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .company {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .company-link {
+            color: var(--color-text);
+            text-decoration: none;
+        }
+
+        .company-link:hover {
+            text-decoration: underline;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            font-size: 0.625rem;
+            font-weight: 500;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .period {
+            font-size: 0.75rem;
+            color: var(--color-muted);
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .position {
+            font-size: 0.75rem;
+            color: var(--color-muted);
+            margin-bottom: 0.375rem;
+        }
+
+        .description {
+            font-size: 0.875rem;
+            color: var(--color-text);
+            line-height: 1.5;
+        }
+
+        .highlight {
+            display: inline;
+            background: linear-gradient(120deg, #fef3c7 0%, #fde68a 100%);
+            color: #422006;
+            padding: 0.05rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        .media-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .media-link {
+            font-size: 0.7rem;
+            color: var(--color-link);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .media-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== SKILLS ===== */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
+            border-radius: 0.25rem;
+            text-decoration: none;
+        }
+
+        a.skill-tag:hover {
+            background: var(--color-accent-hover);
+        }
+
+        /* ===== PROJECTS ===== */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .project-card {
+            border: 1px solid var(--color-border);
+            border-radius: 0.5rem;
+            padding: 0.875rem;
+            transition: background 0.15s ease;
+        }
+
+        .project-card:hover {
+            background: var(--color-surface-subtle);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .project-title a {
+            color: var(--color-text);
+            text-decoration: none;
+        }
+
+        .project-title a:hover {
+            text-decoration: underline;
+        }
+
+        .project-link {
+            font-size: 0.65rem;
+            color: var(--color-muted);
+            text-decoration: none;
+        }
+
+        .project-link:hover {
+            text-decoration: underline;
+        }
+
+        .project-description {
+            font-size: 0.75rem;
+            color: var(--color-muted);
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .tech-tag {
+            display: inline-block;
+            padding: 0.125rem 0.375rem;
+            font-size: 0.625rem;
+            background: var(--color-surface);
+            color: var(--color-text);
+            border-radius: 0.25rem;
+        }
+
+        /* ===== EDUCATION ===== */
+        .education-item {
+            margin-bottom: 0.75rem;
+        }
+
+        .education-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .institution {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .degree {
+            font-size: 0.75rem;
+            color: var(--color-muted);
+        }
+
+        /* ===== CERTIFICATIONS ===== */
+        .cert-link {
+            color: inherit;
+            text-decoration: underline dotted;
+            text-underline-offset: 2px;
+        }
+        .cert-link:hover {
+            color: var(--color-link);
+        }
+
+        .cert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.375rem;
+            font-size: 0.75rem;
+        }
+
+        .cert-year {
+            color: var(--color-muted);
+        }
+
+        /* ===== LANGUAGES ===== */
+        .language-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+            font-size: 0.75rem;
+        }
+
+        .language-level {
+            color: var(--color-muted);
+        }
+
+        /* ===== CTA FOOTER ===== */
+        .cta-footer {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 1rem;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .cta-text {
+            font-size: 0.875rem;
+            color: var(--color-muted);
+            margin-bottom: 1rem;
+        }
+
+        .updated {
+            font-size: 0.75rem;
+            color: var(--color-muted);
+            margin-top: 1.25rem;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            color: var(--color-on-accent);
+            background: var(--color-accent);
+            border: none;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: background 0.15s ease;
+        }
+
+        .cta-button:hover {
+            background: var(--color-accent-hover);
+        }
+
+        .cta-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ===== PDF DOWNLOAD BUTTON ===== */
+        .contact-link--accent {
+            width: auto;
+            padding: 0 0.875rem;
+            gap: 0.4rem;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
+            border-color: var(--color-accent);
+        }
+
+        .contact-link-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .contact-link--accent:hover {
+            background: var(--color-accent-hover);
+            color: var(--color-on-accent);
+        }
+
+        /* ===== 3D VIEWER BUTTON ===== */
+        button.contact-link {
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .contact-link--wide {
+            width: auto;
+            padding: 0 0.875rem;
+            gap: 0.4rem;
+            color: var(--color-text);
+        }
+
+        /* ===== THEME TOGGLE ===== */
+        #btn-theme .icon-sun { display: none; }
+        #btn-theme .icon-moon { display: block; }
+        html[data-theme="dark"] #btn-theme .icon-sun { display: block; }
+        html[data-theme="dark"] #btn-theme .icon-moon { display: none; }
+
+        /* ===== 3D VIEWER PANEL ===== */
+        .viewer-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 9999;
+            background: var(--color-bg);
+            border-left: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.08);
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility 0.4s;
+            visibility: hidden;
+        }
+
+        .viewer-overlay.active {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        body {
+            transition: margin-right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.viewer-open {
+            margin-right: 50%;
+        }
+
+        .viewer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid var(--color-border);
+            background: var(--color-bg);
+            flex-shrink: 0;
+        }
+
+        .viewer-toolbar-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .viewer-close-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--color-border);
+            border-radius: 0.375rem;
+            background: none;
+            cursor: pointer;
+            color: var(--color-muted);
+            font-size: 1.25rem;
+            transition: all 0.15s ease;
+        }
+
+        .viewer-close-btn:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text);
+        }
+
+        .viewer-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .viewer-spinner {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            background: var(--color-bg);
+        }
+
+        .viewer-spinner.hidden {
+            display: none;
+        }
+
+        .viewer-spinner-icon {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-border);
+            border-top-color: var(--color-accent);
+            border-radius: 50%;
+            animation: viewer-spin 0.8s linear infinite;
+        }
+
+        .viewer-spinner-text {
+            font-size: 0.8rem;
+            color: var(--color-muted);
+        }
+
+        @keyframes viewer-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            /* Force light palette on paper regardless of selected theme */
+            :root, html[data-theme="dark"] {
+                --color-text: #030712;
+                --color-text-2: #374151;
+                --color-muted: #6b7280;
+                --color-border: #e5e7eb;
+                --color-bg: #ffffff;
+                --color-surface: #f3f4f6;
+                --color-surface-subtle: #f9fafb;
+                --color-surface-hover: #e5e7eb;
+                --color-accent: #111827;
+                --color-accent-hover: #374151;
+                --color-on-accent: #ffffff;
+                --color-link: #2563eb;
+                color-scheme: light;
+            }
+
+            @page {
+                margin: 12mm 15mm;
+            }
+
+            html {
+                font-size: 12.5px;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .contact-link {
+                background: none;
+                border: 1px solid #d1d5db;
+            }
+
+            .badge, .skill-tag {
+                background: #374151;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .project-card {
+                break-inside: avoid;
+            }
+
+            .section {
+                break-inside: avoid;
+            }
+
+            a {
+                text-decoration: none !important;
+            }
+
+            #btn-3d-viewer,
+            #btn-theme,
+            .viewer-overlay,
+            .cta-footer,
+            .contact-link--accent {
+                display: none !important;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            html {
+                font-size: 15px;
+            }
+
+            .container {
+                padding: 2rem 1.25rem;
+            }
+
+            .header {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+            }
+
+            .avatar {
+                width: 100px;
+                height: 100px;
+            }
+
+            .name {
+                font-size: 1.5rem;
+            }
+
+            .experience-header {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .period {
+                text-align: left;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .viewer-overlay {
+                width: 100%;
+                border-left: none;
+            }
+
+            body.viewer-open {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <noscript><div><img src="https://mc.yandex.ru/watch/112091636" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <main class="container" id="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="name">Anvar Tukhvatullin</h1>
+                <p class="tagline">Head of Digital Construction on the client side. I help a developer calculate construction cost from BIM and automate the work of the production and technical department (PTO) and estimators.</p>
+                <div class="location">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                    </svg>
+                    <a href="https://www.google.com/maps/place/Chelyabinsk" target="_blank" rel="noopener noreferrer">Chelyabinsk, Russia</a> · Open to relocation for the right offer
+                </div>
+            </div>
+            <picture>
+                <source srcset="/photo.webp" type="image/webp">
+                <img src="/photo.png" alt="Anvar Tukhvatullin" class="avatar" width="128" height="128">
+            </picture>
+        </header>
+
+        <!-- Contacts -->
+        <div class="contacts" id="contacts">
+            <a href="/cv-tukhvatullin-en.pdf" download class="contact-link contact-link--accent" title="Download resume as PDF" aria-label="Download resume as PDF">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span class="contact-link-label">Resume PDF</span>
+            </a>
+            <a href="https://t.me/Anvart86" target="_blank" rel="noopener noreferrer" class="contact-link contact-link--wide" data-contact-intent="job" title="Discuss a vacancy on Telegram">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                <span class="contact-link-label">Discuss a vacancy</span>
+            </a>
+            <a href="https://cv.anvart.ru/automation.html" class="contact-link contact-link--wide"><span class="contact-link-label">Discuss an automation project</span></a>
+            <a href="https://anvart.ru/" target="_blank" rel="noopener noreferrer" class="contact-link" title="anvart.ru" aria-label="Personal website anvart.ru">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5a17.919 17.919 0 0 1-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+                </svg>
+            </a>
+            <a href="tel:+79193453294" class="contact-link" title="+7 919 345-32-94" aria-label="Call: +7 919 345-32-94">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                </svg>
+            </a>
+            <a href="mailto:tuhvatullin@mail.ru" class="contact-link" title="tuhvatullin@mail.ru" aria-label="Email tuhvatullin@mail.ru">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/anvar-tukhvatullin-b875a117a/" target="_blank" rel="noopener noreferrer" class="contact-link" title="LinkedIn" aria-label="LinkedIn profile">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/>
+                </svg>
+            </a>
+            <button type="button" class="contact-link contact-link--wide" id="btn-3d-viewer" title="Open the BIM model in 3D right in the browser (Autodesk Viewer)" aria-label="Open the BIM model in 3D right in the browser">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                </svg>
+                <span class="contact-link-label">3D BIM model</span>
+            </button>
+            <a href="https://cv.anvart.ru/" class="contact-link" title="Russian version" aria-label="Russian version" hreflang="ru" lang="ru"><span class="contact-link-label">RU</span></a>
+            <button type="button" class="contact-link" id="btn-theme" title="Toggle theme" aria-label="Toggle dark or light theme">
+                <svg class="icon-moon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                </svg>
+                <svg class="icon-sun" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Summary -->
+        <section class="summary" id="summary">
+            I lead a team of three at Golos.Development. Together with the team I put Mercurius into production. We prepare a bill of quantities (BoQ) from BIM in a week instead of a month. We have calculated 13 projects with a total area of 464,966 m². The department's annual report for 2024–2025 estimates the combined effect of several implementations at about RUB 40 million per year.
+            <div class="media-links"><a class="media-link" href="#mercurius">How the calculation works in Mercurius</a></div>
+        </section>
+
+        <!-- Experience -->
+        <section class="section" id="experience">
+            <h2 class="section-title">Experience</h2>
+
+            <article class="experience-item" data-agent-id="golos-head">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company"><a href="https://golos.click/" target="_blank" rel="noopener noreferrer" class="company-link">Golos.Development</a></span>
+                        <div class="badges">
+                            <span class="badge">BIM</span>
+                            <span class="badge">AI</span>
+                            <span class="badge">Signal Docs</span>
+                            <span class="badge">5D QTO</span>
+                        </div>
+                    </div>
+                    <span class="period">Sep 2024 — Present</span>
+                </div>
+                <div class="position">Head of BIM Department</div>
+                <div class="description">
+                    I head the client's BIM department — a team of 3: training, motivation and staff development. I launched early-stage cost calculation directly from BIM models (5D QTO): the bill of quantities (BoQ) is assembled from the model and only the check stays manual. Since the second half of 2024 the cost of new projects has been calculated from the BIM model. I introduced the client's EIR requirements for BIM projects and a Common Data Environment (CDE, Signal Docs) at the company. Experience delivering digital as-built documentation on 2 projects. I optimise technical solutions based on BIM data: 1st place in the internal Golos.Idea initiative competition (Q4 2025) for reducing the steel intensity of monolithic residential buildings, 3rd place — Q2 2026. According to internal surveys, about 80% of engineers and technical staff use BIM models in their work — digitalisation has taken hold in the processes. GOLOS ranks 6th in the 2026 Developer Innovativeness Index (Skolkovo / VEB.RF).
+                    <br><br>
+                    The department's annual report for 2024–2025 estimates the overall <span class="highlight">economic effect at about RUB 40 million per year</span>. It covers logistics, procurement, calculation automation, model checks and documentation work.
+                    <br><br>
+                    I automate routine data work with AI agents and LLMs. Through agentic development I build internal tools — from idea to production deployment.
+                    <div class="media-links">
+                        <a href="https://t.me/digitaltransformchel/252" target="_blank" rel="noopener noreferrer" class="media-link">📰 Media</a>
+                        <a href="https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development" target="_blank" rel="noopener noreferrer" class="media-link">📄 Case study</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="experience-item" data-agent-id="golos-bim">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company"><a href="https://golos.click/" target="_blank" rel="noopener noreferrer" class="company-link">Golos.Development</a></span>
+                        <div class="badges">
+                            <span class="badge">BIM</span>
+                            <span class="badge">1C ERP</span>
+                            <span class="badge">QTO</span>
+                        </div>
+                    </div>
+                    <span class="period">Feb 2023 — Sep 2024</span>
+                </div>
+                <div class="position">BIM Manager</div>
+                <div class="description">
+                    I revived and put Mercurius into production — a QTO application that calculates work quantities directly from the BIM model. I introduced cost calculation at the main project stages: since 2024 the company has calculated cost from BIM. I developed the corporate aggregated classifier of construction works in 1C USO — a common language for estimates and ERP.
+                </div>
+            </article>
+
+            <article class="experience-item" data-agent-id="golos-pto">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company"><a href="https://golos.click/" target="_blank" rel="noopener noreferrer" class="company-link">Golos.Development</a></span>
+                        <div class="badges">
+                            <span class="badge">1C ERP</span>
+                            <span class="badge">Excel</span>
+                        </div>
+                    </div>
+                    <span class="period">Jan 2016 — Feb 2023</span>
+                </div>
+                <div class="position">PTO Engineer, 1st category</div>
+                <div class="description">
+                    I prepared object-level cost estimates and requests from drawings and calculated construction costs. I checked quantity close-out and work rates (KS-2) and M-29 forms. I issued working documentation and ran its incoming review, and developed material consumption norms. I took part in the ERP rollout and in moving document flow to digital.
+                </div>
+            </article>
+
+            <article class="experience-item" data-agent-id="dostupnoe-site">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company">Dostupnoye Zhilye</span>
+                        <div class="badges">
+                            <span class="badge">Construction site</span>
+                            <span class="badge">120 people</span>
+                        </div>
+                    </div>
+                    <span class="period">Jun 2013 — Jan 2016</span>
+                </div>
+                <div class="position">Site Manager</div>
+                <div class="description">
+                    I managed a housing site of 12,000 m²: 120 people, 3 tower cranes. I mastered a series of precast-monolithic frame buildings that was new for Chelyabinsk.
+                </div>
+            </article>
+
+            <article class="experience-item" data-agent-id="atom-pto">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company"><a href="https://www.atomsk.ru/" target="_blank" rel="noopener noreferrer" class="company-link">Atomstroykompleks</a></span>
+                        <div class="badges">
+                            <span class="badge">PTO</span>
+                        </div>
+                    </div>
+                    <span class="period">Jul 2012 — Jun 2013</span>
+                </div>
+                <div class="position">Deputy Head of PTO</div>
+                <div class="description">
+                    Technical support of construction, cost control, technical and economic comparison of materials. I introduced mechanical couplers instead of bath welding — making rebar connections faster and cheaper.
+                </div>
+            </article>
+
+            <article class="experience-item" data-agent-id="monolit-early">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company">Trest Stroymonolit JSC / BETOTEK / Fert LLC</span>
+                    </div>
+                    <span class="period">2009 — 2012</span>
+                </div>
+                <div class="position">PTO Engineer / Site Supervisor</div>
+                <div class="description">
+                    Construction of a cement plant and precast concrete production. I automated material write-offs (M-29 form) in 1C.
+                </div>
+            </article>
+        </section>
+
+        <!-- Projects -->
+        <section class="section" id="projects">
+            <h2 class="section-title">Projects</h2>
+            <div class="projects-grid">
+                <div class="project-card" id="mercurius" data-agent-id="mercurius">
+                    <div class="project-header">
+                        <span class="project-title">Mercurius</span>
+                    </div>
+                    <p class="project-description">As the client-side BIM manager I developed the works classifier in 1C USO and, together with the team, put Mercurius into production. The system assembles quantities from the model and a specialist checks the bill. The calculations are used for budgets and tenders.</p>
+                    <p class="project-description">On 13 projects with a total area of 464,966 m² we prepare the bill in a week instead of a month. The deviation from actuals on a verified sample stayed within 5%. According to the department's report, calculation automation saved 8,259 person-hours.</p>
+                    <div class="media-links"><a class="media-link" href="https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development">My interview about cost calculation and tenders above RUB 1 billion</a></div>
+                    <div class="project-tech">
+                        <span class="tech-tag">BIM</span>
+                        <span class="tech-tag">5D</span>
+                        <span class="tech-tag">QTO</span>
+                        <span class="tech-tag">Revit</span>
+                    </div>
+                </div>
+                <div class="project-card" data-agent-id="revit-farm">
+                    <div class="project-header">
+                        <span class="project-title">Revit farm (AI agents)</span>
+                    </div>
+                    <p class="project-description">A system of autonomous AI agents on Revit (pilot testing stage): autonomous preparation of a construction model, checks of working and estimate documentation, daily project summaries. They run as a night farm on several Revit versions, with automatic self-checks of quantities (model before/after comparison).</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">Revit API</span>
+                        <span class="tech-tag">C#</span>
+                        <span class="tech-tag">AI Agents</span>
+                        <span class="tech-tag">MCP</span>
+                    </div>
+                </div>
+                <div class="project-card" data-agent-id="digital-id">
+                    <div class="project-header">
+                        <span class="project-title">Common Data Environment and digital as-built documentation</span>
+                    </div>
+                    <p class="project-description">On two projects I moved as-built documentation to digital form. 204 construction participants worked in the Common Data Environment. Working documentation became available on site in a minute instead of 15 days. According to the department's report, the annual effect of the CDE was about RUB 10 million and is included in the department's overall estimate.</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">Signal Docs</span>
+                        <span class="tech-tag">CDE</span>
+                        <span class="tech-tag">State construction supervision</span>
+                    </div>
+                </div>
+                <div class="project-card" data-agent-id="ai-automation">
+                    <div class="project-header">
+                        <span class="project-title">AI automation</span>
+                    </div>
+                    <p class="project-description">AI agents, LLMs and n8n scenarios that take the routine out of construction data work. In progress: an audit of bills of quantities and cost estimates before export to 1C (duplicates, quantities, price deviations from market; the LLM matches materials against reference catalogues); a check for duplicate documentation across all CDE projects twice a week with a report to a messenger and by email; daily summaries from the night Revit farm. I moved team notifications to the Russian MAX messenger and Telegram: the bot agent in MAX is registered to a legal entity and has passed the platform's moderation — subscriptions to objects with buttons, a morning summary of CDE changes (new files, versions, comments, approvals) and auto-publishing to the corporate channel. MAX has become the main channel: there are more subscriptions there than in Telegram.</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">MAX</span>
+                        <span class="tech-tag">N8N</span>
+                        <span class="tech-tag">LLM</span>
+                        <span class="tech-tag">AI Agents</span>
+                    </div>
+                </div>
+                <div class="project-card" data-agent-id="agentic-dev">
+                    <div class="project-header">
+                        <span class="project-title">Agentic development</span>
+                    </div>
+                    <p class="project-description">I build internal tools the agentic way: I set the goal and constraints for AI agents (Claude Code, Codex). This is how the following were built: the AgentTIM plugin for Revit (C#, versions 2020–2027) and the night farm on it; the estimate audit service (Python / FastAPI) embedded in Mercurius; an info bot that answers a manager's questions about object quantities and areas without logging into the system; Mercurius modules (React / .NET): BIM model validation, section comparison.</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">Claude Code</span>
+                        <span class="tech-tag">Codex</span>
+                        <span class="tech-tag">Full-stack</span>
+                    </div>
+                </div>
+            </div>
+            <p class="description">For construction companies I review requirements for automating estimates and PTO. In the first stage we define which calculation to take for the pilot and how the client will verify the result. <a class="media-link" href="https://cv.anvart.ru/automation.html">Project work terms and contact</a></p>
+        </section>
+
+        <!-- Teaching -->
+        <section class="section" id="teaching">
+            <h2 class="section-title">Teaching</h2>
+            <article class="experience-item" data-agent-id="teaching-susu">
+                <div class="experience-header">
+                    <div class="company-group">
+                        <span class="company">SUSU — Digital Department</span>
+                        <div class="badges">
+                            <span class="badge">BIM</span>
+                            <span class="badge">5D QTO</span>
+                        </div>
+                    </div>
+                    <span class="period">2025/2026</span>
+                </div>
+                <div class="position">Invited lecturer</div>
+                <div class="description">
+                    I teach the module <span class="highlight">“Quantitative analysis of BIM models”</span> in the professional retraining programme “Digital information modelling in industrial and civil construction”. Lectures, practical classes and consultations (online): extracting work quantities from BIM models, linking elements to rates, 5D BIM / QTO on real cases.
+                </div>
+            </article>
+        </section>
+
+        <!-- Publications -->
+        <section class="section" id="media">
+            <h2 class="section-title">Publications and media</h2>
+            <div class="media-links">
+                <a href="https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development" target="_blank" rel="noopener noreferrer" class="media-link">📄 Case study “BIM on site: about value, not fashion. Golos.Development experience” — cifrastroy.ru</a>
+                <a href="https://t.me/digitaltransformchel/252" target="_blank" rel="noopener noreferrer" class="media-link">📰 Media publication “Digital Transformation of Chelyabinsk”</a>
+            </div>
+        </section>
+
+        <!-- Skills -->
+        <section class="section" id="skills">
+            <h2 class="section-title">Skills</h2>
+            <div class="skills-grid">
+                <span class="skill-tag">BIM</span>
+                <span class="skill-tag">Autodesk Revit</span>
+                <span class="skill-tag">5D BIM / QTO</span>
+                <a href="https://1exon.ru/" target="_blank" rel="noopener noreferrer" class="skill-tag">EXON</a>
+                <span class="skill-tag">Digital Construction Management</span>
+                <span class="skill-tag">Signal Docs</span>
+                <span class="skill-tag">Autodesk CC</span>
+                <span class="skill-tag">1C USO / ERP</span>
+                <span class="skill-tag">MS Excel</span>
+                <span class="skill-tag">LLM / AI agents</span>
+                <span class="skill-tag">Agentic engineering</span>
+                <span class="skill-tag">C# / Revit API</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">MCP servers</span>
+                <a href="https://n8n.io/" target="_blank" rel="noopener noreferrer" class="skill-tag">N8N</a>
+                <span class="skill-tag">MAX / Telegram bots</span>
+                <span class="skill-tag">EIR development</span>
+                <span class="skill-tag">Team management</span>
+                <span class="skill-tag">Cost estimating</span>
+            </div>
+        </section>
+
+        <!-- Education -->
+        <section class="section" id="education">
+            <h2 class="section-title">Education</h2>
+            <article class="education-item">
+                <div class="education-header">
+                    <div>
+                        <span class="institution">South Ural State University</span>
+                        <div class="degree">Faculty of Architecture and Construction, Industrial and Civil Engineering — Specialist degree</div>
+                    </div>
+                    <span class="period">2009</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- Certifications -->
+        <section class="section" id="certificates">
+            <h2 class="section-title">Certificates</h2>
+            <div class="cert-item">
+                <span><a href="https://pssbim.ru/pbs-bim-manager-certificate/" target="_blank" rel="noopener noreferrer" class="cert-link" title="Verify the certificate on the PSS website">BIM Manager “Design” — PBS/PBC, International BIM Manager Certification System (PSS LLC), certificate PBC.BM.24.12</a></span>
+                <span class="cert-year">2024</span>
+            </div>
+            <div class="cert-item">
+                <span>“BIM Manager” course — PSS, approved by the University of the Russian Ministry of Construction: Revit, Navisworks, BIM 360, Solibri, Vitro-CAD, NanoCAD, Renga</span>
+                <span class="cert-year">2024</span>
+            </div>
+            <div class="cert-item">
+                <span>Effective Leader — N.V. Gavrilova</span>
+                <span class="cert-year">2023</span>
+            </div>
+            <div class="cert-item">
+                <span>English Intermediate — The English Club</span>
+                <span class="cert-year">2022</span>
+            </div>
+        </section>
+
+        <!-- Languages -->
+        <section class="section" id="languages">
+            <h2 class="section-title">Languages</h2>
+            <div class="language-item">
+                <span>Russian</span>
+                <span class="language-level">Native</span>
+            </div>
+            <div class="language-item">
+                <span>English</span>
+                <span class="language-level">B1 — Intermediate</span>
+            </div>
+        </section>
+
+        <!-- Personal -->
+        <section class="section" id="personal">
+            <h2 class="section-title">Personal</h2>
+            <p class="description">🏃 August 2026 — ran my first marathon (42.2 km) in 3:57, finishing inside the 4-hour target. A self-built AI coach: automatic collection of metrics (heart rate, pace, volume), AI analysis and adjustment of the training plan to target figures — the same “data → analytics → decision” loop as in development.</p>
+        </section>
+
+        <!-- CTA Footer -->
+        <footer class="cta-footer">
+            <p class="cta-text">Get in touch</p>
+            <a href="https://t.me/Anvart86" target="_blank" rel="noopener noreferrer" class="cta-button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                Message on Telegram
+            </a>
+            <p class="updated">Updated December 3, 2026</p>
+        </footer>
+    </main>
+    <!-- 3D Viewer Overlay -->
+    <div class="viewer-overlay" id="viewer-overlay">
+        <div class="viewer-toolbar">
+            <span class="viewer-toolbar-title">3D BIM Model — Snowdon Towers (Autodesk sample)</span>
+            <button type="button" class="viewer-close-btn" id="viewer-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="viewer-container" id="viewer-container">
+            <div class="viewer-spinner" id="viewer-spinner">
+                <div class="viewer-spinner-icon"></div>
+                <span class="viewer-spinner-text">Loading the 3D viewer...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var VIEWER_CDN = 'https://developer.api.autodesk.com/modelderivative/v2/viewers/7.*/';
+        // Snowdon Towers Sample Architectural — sample model from the Revit 2026 package (SVF2, Master View)
+        var MODEL_URN = 'dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6YW52YXJ0LWN2LWU5ODA4MzE5ODdjMy9zbm93ZG9uLXRvd2Vycy1zYW1wbGUtYXJjaGl0ZWN0dXJhbC5ydnQ';
+        var TOKEN_URL = '/token.json';
+
+        var overlay = document.getElementById('viewer-overlay');
+        var btnOpen = document.getElementById('btn-3d-viewer');
+        var btnClose = document.getElementById('viewer-close');
+        var container = document.getElementById('viewer-container');
+        var spinner = document.getElementById('viewer-spinner');
+
+        var viewer = null;
+        var viewerReady = false;
+        var viewerLoading = false;
+
+        function loadCSS(href) {
+            return new Promise(function(resolve) {
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.type = 'text/css';
+                link.crossOrigin = 'anonymous';
+                link.href = href;
+                link.onload = resolve;
+                link.onerror = resolve;
+                document.head.appendChild(link);
+            });
+        }
+
+        function loadJS(src) {
+            return new Promise(function(resolve, reject) {
+                var script = document.createElement('script');
+                script.crossOrigin = 'anonymous';
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        function showOverlay() {
+            overlay.classList.add('active');
+            document.body.classList.add('viewer-open');
+        }
+
+        function hideOverlay() {
+            overlay.classList.remove('active');
+            document.body.classList.remove('viewer-open');
+        }
+
+        function showSpinner(text) {
+            spinner.classList.remove('hidden');
+            var icon = spinner.querySelector('.viewer-spinner-icon');
+            icon.style.display = '';
+            if (text) {
+                spinner.querySelector('.viewer-spinner-text').textContent = text;
+            }
+        }
+
+        function hideSpinner() {
+            spinner.classList.add('hidden');
+        }
+
+        function showError(msg) {
+            spinner.querySelector('.viewer-spinner-text').textContent = msg;
+            spinner.querySelector('.viewer-spinner-icon').style.display = 'none';
+        }
+
+        async function getToken() {
+            var res = await fetch(TOKEN_URL + '?t=' + Date.now());
+            if (!res.ok) throw new Error('Could not get a token (' + res.status + ')');
+            return res.json();
+        }
+
+        async function initViewer() {
+            if (viewerLoading) return;
+            viewerLoading = true;
+
+            showSpinner('Getting a token...');
+
+            try {
+                var tokenData = await getToken();
+
+                showSpinner('Loading the viewer library...');
+
+                // Lazy-load Viewer CSS and JS
+                if (typeof Autodesk === 'undefined' || !Autodesk.Viewing) {
+                    await Promise.all([
+                        loadCSS(VIEWER_CDN + 'style.min.css'),
+                        loadJS(VIEWER_CDN + 'viewer3D.min.js')
+                    ]);
+                }
+
+                showSpinner('Initialising the 3D engine...');
+
+                await new Promise(function(resolve) {
+                    Autodesk.Viewing.Initializer({
+                        env: 'AutodeskProduction2',
+                        api: 'streamingV2',
+                        getAccessToken: function(onTokenReady) {
+                            // Fetch fresh token each time viewer needs one
+                            getToken().then(function(t) {
+                                onTokenReady(t.access_token, t.expires_in);
+                            }).catch(function() {
+                                onTokenReady(tokenData.access_token, tokenData.expires_in);
+                            });
+                        }
+                    }, resolve);
+                });
+
+                viewer = new Autodesk.Viewing.GuiViewer3D(container, {
+                    extensions: [],
+                    theme: 'light-theme'
+                });
+
+                var startResult = viewer.start();
+                if (startResult > 0) {
+                    throw new Error('Viewer start failed: ' + startResult);
+                }
+
+                showSpinner('Loading the 3D model...');
+
+                var documentId = 'urn:' + MODEL_URN;
+                Autodesk.Viewing.Document.load(documentId, function onDocLoaded(doc) {
+                    // Take the master view — it holds the whole model.
+                    // Discipline views would show "walls only", and getDefaultGeometry(true)
+                    // picks the empty legends view in this model — so we select by hand:
+                    // master view, not legends, the largest by geometry size.
+                    var root = doc.getRoot();
+                    var views3d = root.search({ type: 'geometry', role: '3d' }) || [];
+                    var notLegend = function(v) {
+                        var d = v.data || {};
+                        return !/legend/i.test(d.name || '') && !/legend/i.test(d.phaseNames || '');
+                    };
+                    var bySizeDesc = function(a, b) {
+                        return ((b.data && b.data.size) || 0) - ((a.data && a.data.size) || 0);
+                    };
+                    var isMaster = function(v) {
+                        return typeof v.isMasterView === 'function' && v.isMasterView();
+                    };
+                    var viewable = views3d.filter(function(v) { return isMaster(v) && notLegend(v); }).sort(bySizeDesc)[0]
+                        || views3d.filter(notLegend).sort(bySizeDesc)[0]
+                        || root.getDefaultGeometry();
+                    if (!viewable) {
+                        viewerLoading = false;
+                        showError('No 3D view found in the model');
+                        return;
+                    }
+                    viewer.loadDocumentNode(doc, viewable).then(function() {
+                        hideSpinner();
+                        viewerReady = true;
+                        viewerLoading = false;
+                    });
+                }, function onDocFailed(code, msg) {
+                    viewerLoading = false;
+                    showError('Load error: ' + (msg || code));
+                    console.error('Document load error:', code, msg);
+                });
+
+            } catch (err) {
+                viewerLoading = false;
+                showError('Error: ' + err.message);
+                console.error('Viewer init error:', err);
+            }
+        }
+
+        // Resize viewer after slide-in transition ends
+        overlay.addEventListener('transitionend', function(e) {
+            if (e.propertyName === 'transform' && overlay.classList.contains('active') && viewerReady && viewer) {
+                viewer.resize();
+            }
+        });
+
+        // Toggle viewer
+        btnOpen.addEventListener('click', function() {
+            if (overlay.classList.contains('active')) {
+                hideOverlay();
+                return;
+            }
+            showOverlay();
+
+            if (viewerReady && viewer) {
+                hideSpinner();
+            } else if (!viewerLoading) {
+                initViewer();
+            }
+        });
+
+        // Close viewer
+        btnClose.addEventListener('click', hideOverlay);
+
+        // Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) {
+                hideOverlay();
+            }
+        });
+    })();
+    </script>
+
+    <!-- Theme toggle -->
+    <script>
+    (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById('btn-theme');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var THEME_COLORS = { light: '#ffffff', dark: '#0d1117' };
+
+        function apply(theme) {
+            root.setAttribute('data-theme', theme);
+            if (meta) meta.setAttribute('content', THEME_COLORS[theme] || '#ffffff');
+        }
+
+        // Sync meta color with the theme already set by the early head script
+        apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+        if (btn) {
+            btn.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                apply(next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+            });
+        }
+
+        // Follow system changes only while the user hasn't chosen manually
+        try {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e2) {}
+                if (stored !== 'light' && stored !== 'dark') {
+                    apply(e.matches ? 'dark' : 'light');
+                }
+            });
+        } catch (e) {}
+    })();
+    </script>
+
+    <!-- Scroll reveal -->
+    <script>
+    (function () {
+        var root = document.documentElement;
+        if (!root.classList.contains('js-reveal')) return;
+        try {
+            var els = document.querySelectorAll('.section, .summary');
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (en.isIntersecting) {
+                        en.target.classList.add('is-visible');
+                        io.unobserve(en.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+            els.forEach(function (el) { io.observe(el); });
+        } catch (e) {
+            // Failsafe: never leave content hidden
+            root.classList.remove('js-reveal');
+        }
+    })();
+    </script>
+
+    <!-- ИИ-агент по резюме: виджет. Бэкенд — agent/server.py за /api/agent. data-agent-skip — не попадать в корпус агента -->
+    <style>
+        .agent-fab {
+            position: fixed; right: 20px; bottom: 20px; z-index: 900;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 18px; border: none; border-radius: 999px; cursor: pointer;
+            background: var(--color-accent); color: var(--color-on-accent);
+            font: 600 15px/1 var(--font-sans);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+            transition: transform .15s ease, background .15s ease;
+        }
+        .agent-fab:hover { background: var(--color-accent-hover); transform: translateY(-1px); }
+        .agent-fab svg { width: 18px; height: 18px; flex: none; }
+        .agent-fab[hidden] { display: none; }
+
+        .agent-panel {
+            position: fixed; right: 20px; bottom: 20px; z-index: 901;
+            width: 400px; max-width: calc(100vw - 32px); height: min(620px, calc(100vh - 40px));
+            display: flex; flex-direction: column; overflow: hidden;
+            background: var(--color-bg); color: var(--color-text);
+            border: 1px solid var(--color-border); border-radius: 16px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, .22);
+            font-family: var(--font-sans); font-size: 15px;
+        }
+        .agent-panel[hidden] { display: none; }
+        .agent-head {
+            display: flex; align-items: flex-start; gap: 10px; padding: 14px 14px 12px 16px;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .agent-head-text { flex: 1; min-width: 0; }
+        .agent-title { font-weight: 700; font-size: 15px; }
+        .agent-sub { color: var(--color-muted); font-size: 12.5px; margin-top: 2px; line-height: 1.35; }
+        .agent-icon-btn {
+            flex: none; border: 1px solid var(--color-border); background: var(--color-surface-subtle);
+            color: var(--color-text-2); border-radius: 8px; height: 30px; padding: 0 9px; cursor: pointer;
+            font: 500 12.5px/1 var(--font-sans);
+        }
+        .agent-icon-btn:hover { background: var(--color-surface-hover); }
+        .agent-icon-btn[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+        .agent-close { width: 30px; padding: 0; font-size: 18px; }
+
+        .agent-log { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+        .agent-msg { max-width: 92%; padding: 10px 12px; border-radius: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .agent-msg--bot { align-self: flex-start; background: var(--color-surface); border-top-left-radius: 4px; }
+        .agent-msg--user { align-self: flex-end; background: var(--color-accent); color: var(--color-on-accent); border-top-right-radius: 4px; }
+        .agent-msg--err { border: 1px solid var(--color-border); background: var(--color-surface-subtle); color: var(--color-text-2); }
+        .agent-msg--typing { color: var(--color-muted); }
+        .agent-trace { margin-top: 8px; font-size: 12.5px; color: var(--color-muted); white-space: normal; }
+        .agent-trace a { color: var(--color-link); text-decoration: none; cursor: pointer; }
+        .agent-trace a:hover { text-decoration: underline; }
+        .agent-tech {
+            display: none; margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+            background: var(--color-bg); border: 1px dashed var(--color-border);
+            font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--color-text-2);
+            white-space: pre-wrap;
+        }
+        .agent-panel.is-tech .agent-tech { display: block; }
+        .agent-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .agent-suggest button, .agent-chip {
+            border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text);
+            border-radius: 999px; padding: 6px 11px; cursor: pointer; font: 500 13px/1.25 var(--font-sans); text-align: left;
+        }
+        .agent-suggest button:hover, .agent-chip:hover { background: var(--color-surface-hover); }
+        .agent-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+        .agent-chips[hidden] { display: none; }
+
+        .agent-form { border-top: 1px solid var(--color-border); padding: 10px 12px 8px; }
+        .agent-mode {
+            display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;
+            font-size: 12.5px; padding: 3px 4px 3px 10px; border-radius: 999px;
+            background: var(--color-surface); color: var(--color-text-2);
+        }
+        .agent-mode[hidden] { display: none; }
+        .agent-mode button { border: none; background: none; color: inherit; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px; }
+        .agent-row { display: flex; gap: 8px; align-items: flex-end; }
+        .agent-input {
+            flex: 1; resize: none; min-height: 42px; max-height: 140px; padding: 10px 12px;
+            border: 1px solid var(--color-border); border-radius: 10px;
+            background: var(--color-surface-subtle); color: var(--color-text); font: 15px/1.4 var(--font-sans);
+        }
+        .agent-input:focus { outline: 2px solid var(--color-link); outline-offset: 0; }
+        .agent-send {
+            flex: none; height: 42px; width: 42px; border: none; border-radius: 10px; cursor: pointer;
+            background: var(--color-accent); color: var(--color-on-accent);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .agent-send:disabled { opacity: .45; cursor: default; }
+        .agent-send svg { width: 18px; height: 18px; }
+        .agent-note { font-size: 11.5px; color: var(--color-muted); margin-top: 6px; line-height: 1.35; }
+
+        .agent-copy { margin-top: 10px; }
+        .agent-copy button {
+            border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-on-accent);
+            border-radius: 8px; padding: 7px 12px; cursor: pointer; font: 600 13px/1.25 var(--font-sans);
+        }
+        .agent-copy button:hover { background: var(--color-accent-hover); }
+        .agent-copy-hint { display: block; margin-top: 4px; font-size: 12px; color: var(--color-muted); }
+
+        .agent-invite {
+            position: fixed; right: 20px; bottom: 76px; z-index: 899; max-width: 270px;
+            display: flex; align-items: flex-start; gap: 4px;
+            background: var(--color-bg); color: var(--color-text);
+            border: 1px solid var(--color-border); border-radius: 12px; padding: 10px 6px 10px 12px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .16); font-family: var(--font-sans);
+            animation: agent-invite-in .25s ease-out;
+        }
+        .agent-invite[hidden] { display: none; }
+        .agent-invite-text {
+            flex: 1; border: none; background: none; color: inherit; cursor: pointer; text-align: left;
+            font: 500 14px/1.4 var(--font-sans); padding: 0;
+        }
+        .agent-invite-text b { color: var(--color-link); font-weight: 600; }
+        .agent-invite-close { flex: none; border: none; background: none; color: var(--color-muted); cursor: pointer; font-size: 17px; line-height: 1; padding: 0 4px; }
+        @keyframes agent-invite-in { from { opacity: 0; transform: translateY(6px); } }
+
+        .agent-hl {
+            outline: 2px solid var(--color-link); outline-offset: 6px; border-radius: 8px;
+            animation: agent-hl-pulse 1.2s ease-in-out 2;
+        }
+        @keyframes agent-hl-pulse { 50% { outline-color: transparent; } }
+
+        /* Wide screen: the panel sits alongside and shifts the page so it does not cover the highlight */
+        @media (min-width: 1100px) {
+            .agent-panel {
+                top: 0; right: 0; bottom: 0; width: 400px; height: 100vh; max-width: none;
+                border: none; border-left: 1px solid var(--color-border); border-radius: 0;
+                box-shadow: -8px 0 32px rgba(0, 0, 0, .08);
+            }
+            html.agent-docked body { padding-right: 400px; }
+            html.agent-docked body.viewer-open { padding-right: 0; }  /* the viewer already takes the right half */
+        }
+        @media (max-width: 600px) {
+            .agent-fab { right: 16px; bottom: 16px; }
+            .agent-panel { right: 0; bottom: 0; width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; border: none; }
+            .agent-msg { max-width: 96%; }
+        }
+        @media (prefers-reduced-motion: reduce) { .agent-hl { animation: none; } .agent-fab { transition: none; } }
+        @media (max-width: 600px) { .agent-invite { right: 16px; bottom: 72px; max-width: calc(100vw - 32px); } }
+        @media (prefers-reduced-motion: reduce) { .agent-invite { animation: none; } }
+        @media print { .agent-fab, .agent-panel, .agent-invite { display: none !important; } }
+    </style>
+
+    <div class="agent-root" data-agent-skip>
+        <button type="button" class="agent-fab" id="agent-fab" aria-haspopup="dialog" aria-controls="agent-panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+            Ask the AI agent
+        </button>
+
+        <div class="agent-invite" id="agent-invite" role="status" hidden>
+            <button type="button" class="agent-invite-text" id="agent-invite-text">Have a vacancy? <b>Paste its text</b> — the AI agent will match the requirements against Anvar's experience.</button>
+            <button type="button" class="agent-invite-close" id="agent-invite-close" aria-label="Hide the hint">&times;</button>
+        </div>
+
+        <section class="agent-panel" id="agent-panel" role="dialog" aria-modal="false" aria-labelledby="agent-title" hidden>
+            <div class="agent-head">
+                <div class="agent-head-text">
+                    <div class="agent-title" id="agent-title">Résumé AI agent</div>
+                    <div class="agent-sub">Answers from the site text only and shows the answer on the page</div>
+                </div>
+                <button type="button" class="agent-icon-btn" id="agent-tech" aria-pressed="false" title="Show which tools the agent called">How it works</button>
+                <button type="button" class="agent-icon-btn agent-close" id="agent-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="agent-log" id="agent-log" aria-live="polite"></div>
+            <div class="agent-chips" id="agent-chips"></div>
+            <form class="agent-form" id="agent-form">
+                <div class="agent-mode" id="agent-mode" hidden>Mode: vacancy matching <button type="button" id="agent-mode-off" aria-label="Leave vacancy mode">&times;</button></div>
+                <div class="agent-row">
+                    <textarea class="agent-input" id="agent-input" rows="1" maxlength="4000" placeholder="Your question about Anvar's experience" aria-label="Question to the agent"></textarea>
+                    <button type="submit" class="agent-send" id="agent-send" aria-label="Send">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+                <div class="agent-note">Questions are stored, sent to a language model (Yandex AI Studio) and forwarded to Anvar on Telegram. Do not enter personal data.</div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+    (function () {
+        var API = '/api/agent';
+        var YM_ID = 112091636;
+        var SECTION_NAMES = {
+            summary: 'About', experience: 'Experience', projects: 'Projects', teaching: 'Teaching',
+            media: 'Publications and media', skills: 'Skills', education: 'Education',
+            certificates: 'Certificates', languages: 'Languages', personal: 'Personal', contacts: 'Contacts'
+        };
+        var SUGGEST_LABELS = { open_3d: 'Open the 3D BIM model', download_pdf: 'Download resume PDF', contacts: 'Contact details' };
+        // Every hint has a model-free action: if the agent is down, it still navigates the page.
+        var CHIPS = [
+            { q: 'How is Anvar useful to a developer?', fallback: [{ tool: 'scroll_to', arg: 'summary' }] },
+            { q: 'What AI agent projects does he have?', fallback: [{ tool: 'highlight', arg: 'revit-farm' }] },
+            { q: 'What is the economic effect of his work?', fallback: [{ tool: 'highlight', arg: 'golos-head' }] },
+            { q: 'Match against my vacancy', vacancy: true }
+        ];
+        var GREETING = 'Hello! I am the AI agent of this résumé. I answer questions about Anvar\'s experience using only the site text and show where it is written.\n\nYou can paste a vacancy text — I will match the requirements against what is on the site.';
+
+        var fab = document.getElementById('agent-fab');
+        var panel = document.getElementById('agent-panel');
+        var log = document.getElementById('agent-log');
+        var chipsBox = document.getElementById('agent-chips');
+        var form = document.getElementById('agent-form');
+        var input = document.getElementById('agent-input');
+        var send = document.getElementById('agent-send');
+        var modeBox = document.getElementById('agent-mode');
+        var techBtn = document.getElementById('agent-tech');
+
+        var history = [];
+        var mode = 'chat';
+        var busy = false;
+        var started = false;
+
+        function goal(name) {
+            if (typeof ym === 'function') { try { ym(YM_ID, 'reachGoal', name); } catch (e) {} }
+        }
+        function store() {
+            try { sessionStorage.setItem('agent-history', JSON.stringify(history.slice(-8))); } catch (e) {}
+        }
+        function restore() {
+            try { var h = JSON.parse(sessionStorage.getItem('agent-history') || '[]'); if (Array.isArray(h)) history = h; } catch (e) { history = []; }
+        }
+        function isMobile() { return window.matchMedia('(max-width: 600px)').matches; }
+
+        function el(tag, cls, text) {
+            var n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text != null) n.textContent = text;   // textContent only: the model cannot inject markup
+            return n;
+        }
+        function scrollLog() { log.scrollTop = log.scrollHeight; }
+
+        function cardTitle(id) {
+            var c = document.querySelector('[data-agent-id="' + id + '"]');
+            if (!c) return id;
+            var t = c.querySelector('.project-title, .position');
+            var co = c.querySelector('.company, .institution');
+            var s = t ? t.textContent.trim() : id;
+            if (co && c.classList.contains('experience-item')) s += ' — ' + co.textContent.trim();
+            return s;
+        }
+        function targetOf(a) {
+            if (a.tool === 'scroll_to') return document.getElementById(a.arg);
+            if (a.tool === 'highlight') return document.querySelector('[data-agent-id="' + a.arg + '"]');
+            return null;
+        }
+        function labelOf(a) {
+            return a.tool === 'highlight' ? cardTitle(a.arg) : (SECTION_NAMES[a.arg] || a.arg);
+        }
+
+        function reveal(node, flash) {
+            if (!node) return;
+            node.classList.add('is-visible');   // scroll-reveal may not have shown the section yet
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: flash ? 'center' : 'start' });
+            if (flash) {
+                node.classList.remove('agent-hl');
+                void node.offsetWidth;
+                node.classList.add('agent-hl');
+                setTimeout(function () { node.classList.remove('agent-hl'); }, 3200);
+            }
+        }
+
+        // Running the agent's actions: known tools and page elements only.
+        function runActions(actions, fromChip) {
+            var nav = (actions || []).filter(function (a) { return (a.tool === 'scroll_to' || a.tool === 'highlight') && targetOf(a); });
+            if (!nav.length) return [];
+            var go = function () {
+                nav.forEach(function (a, i) {
+                    setTimeout(function () { reveal(targetOf(a), a.tool === 'highlight'); }, i * 900);
+                    goal('agent_tool_' + a.tool);
+                });
+            };
+            if (isMobile()) { closePanel(true); setTimeout(go, 200); } else { go(); }
+            return nav;
+        }
+
+        function suggestButtons(actions) {
+            var sug = (actions || []).filter(function (a) { return a.tool === 'suggest' && SUGGEST_LABELS[a.arg]; });
+            if (!sug.length) return null;
+            var box = el('div', 'agent-suggest');
+            sug.forEach(function (a) {
+                var b = el('button', null, SUGGEST_LABELS[a.arg]);
+                b.type = 'button';
+                b.addEventListener('click', function () { doSuggest(a.arg); });
+                box.appendChild(b);
+            });
+            return box;
+        }
+        function doSuggest(what) {
+            goal('agent_tool_' + what);
+            if (what === 'open_3d') {
+                closePanel(true);   // the viewer takes the right half of the screen — the panel gives way
+                var b = document.getElementById('btn-3d-viewer');
+                if (b) b.click();
+            } else if (what === 'download_pdf') {
+                var a = document.createElement('a');
+                a.href = '/cv-tukhvatullin-en.pdf'; a.download = ''; document.body.appendChild(a); a.click(); a.remove();
+                // the shared .pdf link click handler counts the pdf_download goal — do not send it twice
+            } else if (what === 'contacts') {
+                runActions([{ tool: 'scroll_to', arg: 'contacts' }]);
+                var c = document.getElementById('contacts');
+                if (c) { c.classList.add('agent-hl'); setTimeout(function () { c.classList.remove('agent-hl'); }, 3200); }
+            }
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+            return new Promise(function (ok, fail) {
+                var ta = document.createElement('textarea');
+                ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy') ? ok() : fail(); } catch (e) { fail(e); }
+                ta.remove();
+            });
+        }
+        // The vacancy analysis goes to the recruiter's manager — the text must be self-contained and link to the site.
+        function copyBlock(answer) {
+            var box = el('div', 'agent-copy');
+            var b = el('button', null, 'Copy the analysis for the hiring manager');
+            b.type = 'button';
+            var hint = el('span', 'agent-copy-hint', 'Text with the source and contacts — easy to forward.');
+            b.addEventListener('click', function () {
+                var text = 'Vacancy match against the experience of Anvar Tukhvatullin\n' +
+                    '(AI agent at anwar.kz, answers from the site text only)\n\n' + answer +
+                    '\n\nResume: https://anwar.kz/\nTelegram: https://t.me/Anvart86';
+                copyText(text).then(function () {
+                    b.textContent = 'Copied ✓';
+                    goal('agent_copy');
+                    setTimeout(function () { b.textContent = 'Copy the analysis for the hiring manager'; }, 2500);
+                }, function () { hint.textContent = 'Copy failed — select the answer text manually.'; });
+            });
+            box.appendChild(b); box.appendChild(hint);
+            return box;
+        }
+
+        function botMessage(text, actions, meta, isErr, isVacancy) {
+            var m = el('div', 'agent-msg agent-msg--bot' + (isErr ? ' agent-msg--err' : ''), text);
+            var nav = (actions || []).filter(function (a) { return a.tool === 'scroll_to' || a.tool === 'highlight'; });
+            if (nav.length) {
+                var tr = el('div', 'agent-trace', 'Shown on the page: ');
+                nav.forEach(function (a, i) {
+                    if (i) tr.appendChild(document.createTextNode(' · '));
+                    var link = el('a', null, labelOf(a));
+                    link.href = '#' + (a.tool === 'scroll_to' ? a.arg : '');
+                    link.addEventListener('click', function (e) { e.preventDefault(); runActions([a]); });
+                    tr.appendChild(link);
+                });
+                m.appendChild(tr);
+            }
+            var sb = suggestButtons(actions);
+            if (sb) m.appendChild(sb);
+            if (isVacancy && !isErr) m.appendChild(copyBlock(text));
+            if (meta || (actions && actions.length)) {
+                var lines = [];
+                (actions || []).forEach(function (a) {
+                    var argName = a.tool === 'scroll_to' ? 'section' : a.tool === 'highlight' ? 'card' : 'action';
+                    lines.push('→ ' + a.tool + '(' + argName + '="' + a.arg + '")');
+                });
+                if (!actions || !actions.length) lines.push('→ no tools were called');
+                if (meta) {
+                    lines.push(meta.model + ' · ' + (meta.ms / 1000).toFixed(1) + ' s · tokens ' + meta.tokens_in + ' → ' + meta.tokens_out);
+                    lines.push('Source of facts: site text, version ' + meta.corpus);
+                }
+                m.appendChild(el('div', 'agent-tech', lines.join('\n')));
+            }
+            log.appendChild(m);
+            scrollLog();
+            return m;
+        }
+        function userMessage(text, isVacancy) {
+            var shown = isVacancy && text.length > 280 ? text.slice(0, 280) + '…' : text;
+            log.appendChild(el('div', 'agent-msg agent-msg--user', (isVacancy ? '📄 Vacancy:\n' : '') + shown));
+            scrollLog();
+        }
+
+        function setMode(m) {
+            mode = m;
+            modeBox.hidden = m !== 'vacancy';
+            input.placeholder = m === 'vacancy' ? 'Paste the vacancy text in full…' : 'Your question about Anvar\'s experience';
+            if (m === 'vacancy') { input.rows = 5; input.focus(); } else { input.rows = 1; }
+        }
+
+        function renderChips() {
+            chipsBox.textContent = '';
+            CHIPS.forEach(function (c) {
+                var b = el('button', 'agent-chip', c.q);
+                b.type = 'button';
+                b.addEventListener('click', function () {
+                    if (c.vacancy) { setMode('vacancy'); return; }
+                    ask(c.q, c.fallback);
+                });
+                chipsBox.appendChild(b);
+            });
+        }
+
+        function ask(text, fallback) {
+            if (busy) return;
+            text = (text || '').trim();
+            if (!text) return;
+            busy = true; send.disabled = true;
+            chipsBox.hidden = true;
+            var isVac = mode === 'vacancy';
+            userMessage(text, isVac);
+            goal(isVac ? 'agent_vacancy' : 'agent_question');
+            var typing = el('div', 'agent-msg agent-msg--bot agent-msg--typing', isVac ? 'Matching the requirements against the site…' : 'Searching the site…');
+            log.appendChild(typing); scrollLog();
+
+            var ctrl = ('AbortController' in window) ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+            var body = { message: text, mode: isVac ? 'vacancy' : 'chat', history: isVac ? [] : history.slice(-4), lang: 'en' };
+
+            fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+                .then(function (r) { return r.json().catch(function () { return { error: 'The agent is unavailable.' }; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+                .then(function (res) {
+                    typing.remove();
+                    if (!res.ok || !res.d.answer) {
+                        botMessage(res.d.error || 'The agent is unavailable.', (res.d.actions || []).concat(fallback || []), null, true);
+                        runActions(fallback);
+                        return;
+                    }
+                    botMessage(res.d.answer, res.d.actions, res.d.meta, false, isVac);
+                    history.push({ role: 'user', content: isVac ? '[vacancy text]' : text });
+                    history.push({ role: 'assistant', content: res.d.answer });
+                    store();
+                    runActions(res.d.actions);
+                })
+                .catch(function () {
+                    typing.remove();
+                    botMessage('The agent is unavailable right now. The site sections are open — or write to Anvar directly.', [{ tool: 'suggest', arg: 'contacts' }].concat(fallback || []), null, true);
+                    runActions(fallback);
+                })
+                .then(function () {
+                    clearTimeout(timer);
+                    busy = false; send.disabled = false;
+                    if (isVac) setMode('chat');
+                    if (!isMobile()) input.focus();
+                });
+        }
+
+        function openPanel() {
+            panel.hidden = false; fab.hidden = true;
+            document.documentElement.classList.add('agent-docked');
+            if (!started) {
+                started = true;
+                goal('agent_open');
+                restore();
+                botMessage(GREETING);
+                renderChips();
+                // the restored dialogue is shown as text, without re-running actions
+                for (var i = 0; i + 1 < history.length; i += 2) {
+                    userMessage(history[i].content, false);
+                    botMessage(history[i + 1].content);
+                }
+                if (history.length) chipsBox.hidden = true;
+            }
+            if (!isMobile()) input.focus();
+        }
+        function closePanel(silent) {
+            panel.hidden = true; fab.hidden = false;
+            document.documentElement.classList.remove('agent-docked');
+            if (!silent) fab.focus();
+        }
+
+        // Invitation: once per visit — after 25 s on the page or on scrolling to Projects.
+        var invite = document.getElementById('agent-invite');
+        var inviteDone = false;
+        try { inviteDone = sessionStorage.getItem('agent-invite') === '1'; } catch (e) {}
+        function hideInvite() {
+            invite.hidden = true; inviteDone = true;
+            try { sessionStorage.setItem('agent-invite', '1'); } catch (e) {}
+        }
+        function showInvite() {
+            if (inviteDone || started || !panel.hidden) return;
+            var v = document.getElementById('viewer-overlay');
+            if (v && v.classList.contains('active')) return;
+            invite.hidden = false;
+            goal('agent_invite_shown');
+            inviteDone = true;
+            try { sessionStorage.setItem('agent-invite', '1'); } catch (e) {}
+        }
+        if (!inviteDone) {
+            setTimeout(showInvite, 25000);
+            var proj = document.getElementById('projects');
+            if (proj && 'IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (en) {
+                    if (en[0].isIntersecting) { io.disconnect(); setTimeout(showInvite, 1500); }
+                });
+                io.observe(proj);
+            }
+        }
+        document.getElementById('agent-invite-close').addEventListener('click', hideInvite);
+        document.getElementById('agent-invite-text').addEventListener('click', function () {
+            hideInvite();
+            goal('agent_invite_click');
+            openPanel();
+            setMode('vacancy');
+        });
+
+        fab.addEventListener('click', function () { if (!invite.hidden) hideInvite(); openPanel(); });
+        document.getElementById('agent-close').addEventListener('click', function () { closePanel(); });
+        document.getElementById('agent-mode-off').addEventListener('click', function () { setMode('chat'); });
+        techBtn.addEventListener('click', function () {
+            var on = !panel.classList.contains('is-tech');
+            panel.classList.toggle('is-tech', on);
+            techBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (on) goal('agent_tech');
+        });
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var t = input.value;
+            input.value = ''; input.style.height = '';
+            ask(t);
+        });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey && mode !== 'vacancy') { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit')); }
+        });
+        input.addEventListener('input', function () {
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+        });
+        document.addEventListener('keydown', function (e) {
+            var viewerOpen = document.getElementById('viewer-overlay');
+            if (e.key === 'Escape' && !panel.hidden && !(viewerOpen && viewerOpen.classList.contains('active'))) closePanel();
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -983,7 +983,7 @@
                 </svg>
                 <span class="contact-link-label">3D BIM-модель</span>
             </button>
-            <a href="https://anwar.kz/" class="contact-link" title="English version" aria-label="English version"><span class="contact-link-label">EN</span></a>
+            <a href="https://anwar.kz/" class="contact-link" title="English version" aria-label="English version" hreflang="en" lang="en"><span class="contact-link-label">EN</span></a>
             <button type="button" class="contact-link" id="btn-theme" title="Переключить тему" aria-label="Переключить тёмную или светлую тему">
                 <svg class="icon-moon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
@@ -1986,7 +1986,7 @@
 
             var ctrl = ('AbortController' in window) ? new AbortController() : null;
             var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
-            var body = { message: text, mode: isVac ? 'vacancy' : 'chat', history: isVac ? [] : history.slice(-4) };
+            var body = { message: text, mode: isVac ? 'vacancy' : 'chat', history: isVac ? [] : history.slice(-4), lang: 'ru' };
 
             fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
                 .then(function (r) { return r.json().catch(function () { return { error: 'Агент недоступен.' }; }).then(function (d) { return { ok: r.ok, d: d }; }); })
