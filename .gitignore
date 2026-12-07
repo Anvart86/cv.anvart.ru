@@ -19,3 +19,10 @@ extract-svf.mjs
 
 # Внутренние рабочие инструкции — репозиторий публичный
 CLAUDE.md
+docs/
+
+# Python bytecode
+__pycache__/
+
+# Process artifacts of the SDD workflow
+.superpowers/

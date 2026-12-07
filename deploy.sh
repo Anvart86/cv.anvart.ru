@@ -2,8 +2,7 @@
 # deploy.sh — Deploy cv-site to VPS (anvart.ru)
 # Usage: bash deploy.sh
 #
-# Copies deployable files to /home/anvar/5D/cv-site/,
-# then syncs to VPS via deploy-vps.sh and rebuilds the container.
+# Stages the site's public files in /home/anvar/5D/cv-site/.
 
 set -e
 
@@ -13,11 +12,14 @@ TARGET_DIR="/home/anvar/5D/cv-site"
 # Deployable files (same as what goes into Docker image)
 FILES=(
     index.html
+    automation.html
+    site-metrics.js
     robots.txt
     sitemap.xml
     photo.png
     photo.webp
     og-image.png
+    og-image-v3.png
     cv-tukhvatullin.pdf
     favicon.png
     favicon-120.png
@@ -52,10 +54,5 @@ done
 echo ""
 echo "=== Файлы скопированы в $TARGET_DIR ==="
 echo ""
-echo "Следующие шаги:"
-echo "  1. cd /home/anvar/5D && bash deploy-vps.sh sync"
-echo "  2. SSH на VPS: docker compose -f docker-compose.prod.yml build cv-site"
-echo "  3. SSH на VPS: docker compose -f docker-compose.prod.yml up -d --force-recreate caddy cv-site"
-echo ""
-echo "Или для полного обновления:"
-echo "  SSH на VPS: bash deploy-vps.sh update"
+echo "Для публикации перенесите перечисленные файлы и fonts/ в /opt/mercurius/cv-site/ на VPS."
+echo "В /opt/mercurius соберите и обновите сервис cv-site."

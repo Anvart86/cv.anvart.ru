@@ -24,7 +24,7 @@
     })();
     </script>
     <title>Анвар Тухватуллин — Руководитель по цифровизации строительства</title>
-    <meta name="description" content="Анвар Тухватуллин — руководитель по цифровизации строительства, BIM/ТИМ эксперт. 16+ лет опыта, внедрение 5D BIM и AI-автоматизации с эффектом ~40 млн ₽/год. Челябинск.">
+    <meta name="description" content="Анвар Тухватуллин, руководитель по цифровизации строительства. Ведомость объёмов из BIM за неделю вместо месяца на проектах девелопера. 1С УСО, сметы и ИИ для ПТО.">
     <meta name="theme-color" content="#ffffff">
     <link rel="canonical" href="https://cv.anvart.ru/">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -33,7 +33,7 @@
     <!-- Open Graph -->
     <meta property="og:type" content="profile">
     <meta property="og:title" content="Анвар Тухватуллин — Руководитель по цифровизации строительства">
-    <meta property="og:description" content="Руководитель по цифровизации строительства, 16+ лет в стройке. Экономический эффект ~40 млн ₽/год: 5D-расчёт стоимости из BIM-моделей, AI-автоматизация.">
+    <meta property="og:description" content="Опыт руководителя ТИМ у девелопера. Расчёт объёмов и стоимости из BIM, классификатор в 1С УСО и автоматизация проверок для ПТО.">
     <meta property="og:url" content="https://cv.anvart.ru/">
     <meta property="og:image" content="https://cv.anvart.ru/og-image-v3.png">
     <meta property="og:image:width" content="1200">
@@ -46,7 +46,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Анвар Тухватуллин — Руководитель по цифровизации строительства">
-    <meta name="twitter:description" content="Руководитель по цифровизации строительства, 16+ лет в стройке. Эффект ~40 млн ₽/год: 5D BIM из моделей, AI-автоматизация.">
+    <meta name="twitter:description" content="Опыт руководителя ТИМ у девелопера. Расчёт объёмов и стоимости из BIM, классификатор в 1С УСО и автоматизация проверок для ПТО.">
     <meta name="twitter:image" content="https://cv.anvart.ru/og-image-v3.png">
     <meta name="twitter:image:alt" content="Анвар Тухватуллин — руководитель по цифровизации строительства, BIM/ТИМ и AI">
 
@@ -64,9 +64,10 @@
         "@type": "ProfilePage",
         "mainEntity": {
             "@type": "Person",
+            "@id": "https://cv.anvart.ru/#person",
             "name": "Анвар Тухватуллин",
             "jobTitle": "Руководитель отдела технологий информационного моделирования",
-            "description": "Руководитель по цифровизации строительства с 16+ годами опыта в BIM/ТИМ",
+            "description": "Руковожу отделом ТИМ девелопера. Внедряю расчёт объёмов и стоимости из BIM, автоматизацию смет и проверку данных перед передачей в 1С.",
             "url": "https://cv.anvart.ru/",
             "image": "https://cv.anvart.ru/photo.webp",
             "telephone": "+79193453294",
@@ -80,6 +81,10 @@
                 "https://www.linkedin.com/in/anvar-tukhvatullin-b875a117a/",
                 "https://t.me/Anvart86"
             ],
+            "subjectOf": {
+                "@type": "Article",
+                "url": "https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development"
+            },
             "worksFor": {
                 "@type": "Organization",
                 "name": "Голос.Девелопмент",
@@ -94,18 +99,7 @@
     }
     </script>
 
-    <!-- Yandex.Metrika counter -->
-    <script type="text/javascript">
-        (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=112091636', 'ym');
-
-        ym(112091636, 'init', {webvisor:true, clickmap:true, accurateTrackBounce:true, trackLinks:true});
-    </script>
-    <!-- /Yandex.Metrika counter -->
+    <script defer src="site-metrics.js"></script>
 
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -276,6 +270,7 @@
 
         .location {
             display: inline-flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 0.25rem;
             font-size: 0.75rem;
@@ -284,6 +279,7 @@
 
         .location a {
             color: inherit;
+            white-space: nowrap;
             text-decoration: none;
         }
 
@@ -343,8 +339,8 @@
 
         /* ===== SUMMARY ===== */
         .summary {
-            font-size: 0.875rem;
-            color: var(--color-muted);
+            font-size: 0.9375rem;
+            color: var(--color-text-2);
             line-height: 1.6;
             margin-bottom: 2rem;
         }
@@ -427,7 +423,7 @@
         }
 
         .description {
-            font-size: 0.75rem;
+            font-size: 0.875rem;
             color: var(--color-text);
             line-height: 1.5;
         }
@@ -927,13 +923,13 @@
         <header class="header">
             <div class="header-left">
                 <h1 class="name">Анвар Тухватуллин</h1>
-                <p class="tagline">Руководитель по цифровизации строительства. Превращаю BIM/ТИМ и ИИ в измеримую экономику стройки — от ранней оценки стоимости до автоматизации рутины.</p>
+                <p class="tagline">Руководитель по цифровизации строительства на стороне заказчика. Помогаю девелоперу считать себестоимость из BIM и автоматизировать работу ПТО и сметчиков.</p>
                 <div class="location">
                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                     </svg>
-                    <a href="https://www.google.com/maps/place/Челябинск" target="_blank" rel="noopener noreferrer">Челябинск, Россия</a> · Готов к переезду
+                    <a href="https://www.google.com/maps/place/Челябинск" target="_blank" rel="noopener noreferrer">Челябинск, Россия</a> · Готов обсудить переезд под конкретное предложение
                 </div>
             </div>
             <picture>
@@ -950,6 +946,13 @@
                 </svg>
                 <span class="contact-link-label">Резюме PDF</span>
             </a>
+            <a href="https://t.me/Anvart86" target="_blank" rel="noopener noreferrer" class="contact-link contact-link--wide" data-contact-intent="job" title="Обсудить вакансию в Telegram">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                <span class="contact-link-label">Обсудить вакансию</span>
+            </a>
+            <a href="automation.html" class="contact-link contact-link--wide"><span class="contact-link-label">Обсудить проект автоматизации</span></a>
             <a href="https://anvart.ru/" target="_blank" rel="noopener noreferrer" class="contact-link" title="anvart.ru" aria-label="Личный сайт anvart.ru">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5a17.919 17.919 0 0 1-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
@@ -970,11 +973,6 @@
                     <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/>
                 </svg>
             </a>
-            <a href="https://t.me/Anvart86" target="_blank" rel="noopener noreferrer" class="contact-link" title="Telegram" aria-label="Написать в Telegram">
-                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-                </svg>
-            </a>
             <button type="button" class="contact-link contact-link--wide" id="btn-3d-viewer" title="Открыть BIM-модель в 3D прямо в браузере (Autodesk Viewer)" aria-label="Открыть BIM-модель в 3D прямо в браузере">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
@@ -993,7 +991,8 @@
 
         <!-- Summary -->
         <section class="summary" id="summary">
-            16+ лет в строительстве — от прораба до руководителя цифровизации. Внедряю 5D BIM и AI-автоматизацию с измеримой отдачей: экономический эффект ~40 млн ₽ за последний год. Считаю стоимость на ранних этапах прямо из BIM-моделей, перевожу исполнительную документацию в цифру, снимаю рутину с команды с помощью AI-автоматизации.
+            Руковожу командой из трёх человек в «Голос.Девелопмент». Вместе с командой вывел в эксплуатацию «Меркурий». Ведомость объёмов работ из BIM готовим за неделю вместо месяца. Рассчитали 13 проектов общей площадью 464 966 м². В годовом отчёте отдела за 2024–2025 годы совокупный эффект нескольких внедрений оценён примерно в 40 млн ₽ в год.
+            <div class="media-links"><a class="media-link" href="#mercurius">Как устроен расчёт в «Меркурии»</a></div>
         </section>
 
         <!-- Experience -->
@@ -1017,11 +1016,10 @@
                 <div class="description">
                     Возглавляю ТИМ-отдел заказчика — команда 3 человека: обучение, мотивация и развитие сотрудников. Запустил расчёт стоимости на ранних этапах прямо из BIM-моделей (5D QTO): ВОР собирается из модели, вручную остаётся только проверка. С 2-го полугодия 2024 себестоимость новых объектов считается из BIM-модели. Внедрил в компании EIR-требования заказчика для BIM-проектов и Среду Общих Данных (Signal Docs). Опыт сдачи цифровой исполнительной документации на 2 объектах. Оптимизирую технические решения на основе BIM-данных: 1-е место в корпоративном конкурсе инициатив «Голос.Идея» (IV квартал 2025) за снижение металлоёмкости монолитных МКД, 3-е место — II квартал 2026. По внутренним опросам около 80% инженеров и ИТР используют BIM-модели в работе — цифровизация закрепилась в процессах. ГОЛОС — 6-е место в Индексе инновационности девелоперов 2026 (Сколково / ВЭБ.РФ).
                     <br><br>
-                    <span class="highlight">Экономический эффект: ~40 млн ₽/год</span> (логистика, тендеры, снабжение, СОД, цифровая ИД).
+                    Годовой отчёт отдела за 2024–2025 годы оценивает общий <span class="highlight">экономический эффект примерно в 40 млн ₽/год</span>. В него входят логистика, снабжение, автоматизация расчётов, проверка моделей и работа с документацией.
                     <br><br>
                     Автоматизирую рутинную работу с данными через AI-агентов и LLM. Агентной разработкой собираю внутренние инструменты — от идеи до прод-деплоя.
                     <div class="media-links">
-                        <a href="https://mercurius.golos.click/" target="_blank" rel="noopener noreferrer" class="media-link">🚀 Проект «Меркурий»</a>
                         <a href="https://t.me/digitaltransformchel/252" target="_blank" rel="noopener noreferrer" class="media-link">📰 СМИ</a>
                         <a href="https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development" target="_blank" rel="noopener noreferrer" class="media-link">📄 Кейс</a>
                     </div>
@@ -1042,7 +1040,7 @@
                 </div>
                 <div class="position">BIM-менеджер</div>
                 <div class="description">
-                    Реанимировал и вывел в боевую эксплуатацию «Меркурий» — QTO-приложение, которое считает объёмы работ прямо из BIM-модели. Внедрил расчёт себестоимости на основных этапах проекта: второй год компания считает себестоимость по BIM. Разработал корпоративный укрупнённый классификатор строительных работ в 1С УСО — единый язык для сметы и ERP.
+                    Реанимировал и вывел в боевую эксплуатацию «Меркурий» — QTO-приложение, которое считает объёмы работ прямо из BIM-модели. Внедрил расчёт себестоимости на основных этапах проекта: с 2024 года компания считает себестоимость по BIM. Разработал корпоративный укрупнённый классификатор строительных работ в 1С УСО — единый язык для сметы и ERP.
                 </div>
             </article>
 
@@ -1114,12 +1112,13 @@
         <section class="section" id="projects">
             <h2 class="section-title">Проекты</h2>
             <div class="projects-grid">
-                <div class="project-card" data-agent-id="mercurius">
+                <div class="project-card" id="mercurius" data-agent-id="mercurius">
                     <div class="project-header">
-                        <span class="project-title"><a href="https://mercurius.golos.click/" target="_blank" rel="noopener noreferrer">Меркурий</a></span>
-                        <a href="https://mercurius.golos.click/" target="_blank" rel="noopener noreferrer" class="project-link">mercurius.golos.click</a>
+                        <span class="project-title">Меркурий</span>
                     </div>
-                    <p class="project-description">Считает объёмы и себестоимость прямо из BIM-модели. 13 проектов / 464 966 м²; точность к факту — в пределах 5%; расчёт ВОР за неделю вместо месяца, сэкономлено 8 259 чел-ч. Обеспечил тендеры по моделям на объём свыше 1 млрд ₽. Второй год в эксплуатации.</p>
+                    <p class="project-description">Как BIM-менеджер со стороны заказчика я разработал классификатор работ в 1С УСО и вместе с командой вывел «Меркурий» в эксплуатацию. Система собирает объёмы из модели, специалист проверяет ведомость. Расчёты используют для бюджета и тендеров.</p>
+                    <p class="project-description">На 13 проектах общей площадью 464 966 м² ведомость готовим за неделю вместо месяца. Расхождение с фактом на проверенной выборке укладывалось в 5%. По отчёту отдела автоматизация расчётов сэкономила 8 259 человеко-часов.</p>
+                    <div class="media-links"><a class="media-link" href="https://cifrastroy.ru/cases/bim-na-strojke-pro-vygodu-a-ne-modu-opyt-golos-development">Моё интервью о расчёте стоимости и тендерах свыше 1 млрд ₽</a></div>
                     <div class="project-tech">
                         <span class="tech-tag">BIM</span>
                         <span class="tech-tag">5D</span>
@@ -1141,9 +1140,9 @@
                 </div>
                 <div class="project-card" data-agent-id="digital-id">
                     <div class="project-header">
-                        <span class="project-title">Цифровая исп. документация</span>
+                        <span class="project-title">Общая среда данных и цифровая исполнительная документация</span>
                     </div>
-                    <p class="project-description">Перевёл исполнительную документацию в цифру через СОД (Signal Docs / EXON) на 2 объектах: 204 участника строительства, РД на площадке за 1 минуту вместо 15 дней. Эффект — ~10 млн ₽/год.</p>
+                    <p class="project-description">На двух объектах перевёл исполнительную документацию в цифровой вид. В среде общих данных работали 204 участника строительства. Рабочая документация стала доступна на площадке за минуту вместо 15 дней. По отчёту отдела годовой эффект СОД составил около 10 млн ₽ и входит в общую оценку отдела.</p>
                     <div class="project-tech">
                         <span class="tech-tag">Signal Docs</span>
                         <span class="tech-tag">CDE</span>
@@ -1174,6 +1173,7 @@
                     </div>
                 </div>
             </div>
+            <p class="description">Для строительных компаний разбираю ТЗ по автоматизации смет и ПТО. На первом этапе определяем, какой расчёт взять для пилота и как заказчик проверит результат. <a class="media-link" href="automation.html">Условия проектной работы и связь</a></p>
         </section>
 
         <!-- Teaching -->
@@ -1288,14 +1288,14 @@
 
         <!-- CTA Footer -->
         <footer class="cta-footer">
-            <p class="cta-text">Открыт к предложениям о сотрудничестве</p>
+            <p class="cta-text">Связаться</p>
             <a href="https://t.me/Anvart86" target="_blank" rel="noopener noreferrer" class="cta-button">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
                     <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                 </svg>
                 Написать в Telegram
             </a>
-            <p class="updated">Обновлено 4 октября 2026</p>
+            <p class="updated">Обновлено 3 декабря 2026</p>
         </footer>
     </main>
     <!-- 3D Viewer Overlay -->
@@ -1573,23 +1573,6 @@
     })();
     </script>
 
-    <script>
-    // Цели Яндекс.Метрики на ключевые действия
-    (function () {
-        var ID = 112091636;
-        function goal(name) {
-            if (typeof ym === 'function') { try { ym(ID, 'reachGoal', name); } catch (e) {} }
-        }
-        document.addEventListener('click', function (ev) {
-            var el = ev.target.closest && ev.target.closest('a, button');
-            if (!el) return;
-            if (el.id === 'btn-3d-viewer') { goal('open_3d'); return; }
-            var href = el.getAttribute('href') || '';
-            if (/\.pdf(\?|$)/i.test(href)) { goal('pdf_download'); return; }
-            if (/t\.me\//i.test(href)) { goal('telegram_click'); return; }
-        }, true);
-    })();
-    </script>
     <!-- ИИ-агент по резюме: виджет. Бэкенд — agent/server.py за /api/agent. data-agent-skip — не попадать в корпус агента -->
     <style>
         .agent-fab {
@@ -1762,7 +1745,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
                 </div>
-                <div class="agent-note">Вопросы сохраняются и передаются языковой модели (Yandex AI Studio). Не вводите личные данные.</div>
+                <div class="agent-note">Вопросы сохраняются, передаются языковой модели (Yandex AI Studio) и пересылаются Анвару в Telegram. Не вводите личные данные.</div>
             </form>
         </section>
     </div>
