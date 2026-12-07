@@ -13,6 +13,8 @@
     window.ym(counterId, 'init', {
         webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true
     });
+    const pageLang = (document.documentElement.lang || 'ru').slice(0, 2).toLowerCase();
+    window.ym(counterId, 'params', { page_lang: pageLang === 'en' ? 'en' : 'ru' });
 
     function goal(name) {
         window.ym(counterId, 'reachGoal', name);
