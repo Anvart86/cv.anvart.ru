@@ -24,6 +24,9 @@
 # Ни одна команда этого скрипта не выполняется без `--yes`.
 
 set -euo pipefail
+# -E нужен, чтобы ERR-ловушка срабатывала и внутри функций (main, execute_plan):
+# без него on_error остаётся мёртвым кодом.
+set -E
 
 REPO_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$REPO_ROOT"
@@ -47,6 +50,9 @@ WORK=""
 RU_STAGE=""
 EN_STAGE=""
 CLEANUP_WORK=""
+COMPOSE_PATCHED=0
+COMPOSE_PATCH_INDEX=-1
+CURRENT_STEP=""
 
 # --- Состав релизов -------------------------------------------------------
 # Русский релиз: всё, что нужно странице, и ничего лишнего.
@@ -89,6 +95,11 @@ EN_DIRS=( fonts )
 die() {
     printf 'Ошибка: %s\n' "$*" >&2
     exit 1
+}
+
+# Версия бэкапа = имя файла без инъекций: YYYYMMDD-HHMM или YYYYMMDD-HHMM-суффикс.
+valid_version() {
+    [[ $1 =~ ^[0-9]{8}-[0-9]{4}(-[a-z0-9]+)?$ ]]
 }
 
 usage() {
@@ -383,6 +394,23 @@ set -euo pipefail
 cd /opt/cv-site
 docker compose up -d cv-site cv-site-en
 docker compose ps cv-site cv-site-en
+# up -d возвращает 0 и для контейнера, который сразу упал: проверяем Running
+# и фактический HTTP-ответ внутри контейнера, а не только код compose.
+sleep 2
+for name in cv-site cv-site-en; do
+    running=$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null || true)
+    if [ "$running" != "true" ]; then
+        echo "контейнер $name не запущен (Running=$running)" >&2
+        docker logs --tail 30 "$name" >&2 2>/dev/null || true
+        exit 1
+    fi
+    if ! docker exec "$name" wget -q -O /dev/null http://127.0.0.1/ 2>/dev/null; then
+        echo "контейнер $name не отвечает по HTTP" >&2
+        docker logs --tail 30 "$name" >&2 2>/dev/null || true
+        exit 1
+    fi
+done
+echo "cv-site и cv-site-en запущены и отвечают по HTTP"
 REMOTE
 }
 
@@ -393,6 +421,10 @@ cd /opt/cv-site
 if grep -q '^SITE_URL_EN=' agent.env; then
     echo "SITE_URL_EN уже есть в agent.env"
 else
+    # Файл без завершающего перевода строки склеил бы новую переменную с последней.
+    if [ -s agent.env ] && [ -n "$(tail -c 1 agent.env)" ]; then
+        printf '\n' >> agent.env
+    fi
     printf 'SITE_URL_EN=http://cv-site-en/\n' >> agent.env
     echo "SITE_URL_EN добавлен в agent.env"
 fi
@@ -417,9 +449,12 @@ REMOTE
 }
 
 remote_caddy_patch_script() {
-    cat <<'REMOTE'
+    local script
+    script=$(cat <<'REMOTE'
 set -euo pipefail
+rm -f /opt/mercurius/Caddyfile.new
 python3 - <<'PY'
+import os
 import pathlib
 import re
 
@@ -470,11 +505,39 @@ new_block = (
 lines[start:end] = [new_block]
 
 # Caddyfile смонтирован в контейнер отдельным файлом: замена inode (rename)
-# оставила бы контейнер со старой версией. Пишем на месте, в тот же файл.
-path.write_text("".join(lines), encoding="utf-8")
-print("Caddyfile обновлён: anwar.kz → cv-site-en, cv.anwar.kz → редирект на anwar.kz")
+# оставила бы контейнер со старой версией. Сначала пишем текст рядом и
+# валидируем его через stdin, и только потом копируем на место (in-place).
+new_path = path.with_name(path.name + ".new")
+new_path.write_text("".join(lines), encoding="utf-8")
+stat = path.stat()
+os.chmod(new_path, stat.st_mode & 0o777)
+os.chown(new_path, stat.st_uid, stat.st_gid)
+print("новый Caddyfile подготовлен: " + str(new_path))
 PY
+
+if [ ! -f /opt/mercurius/Caddyfile.new ]; then
+    echo "Caddyfile уже направляет anwar.kz на cv-site-en — правка не нужна"
+    exit 0
+fi
+
+if ! docker exec -i mercurius-caddy caddy validate --adapter caddyfile --config - \
+        < /opt/mercurius/Caddyfile.new; then
+    rm -f /opt/mercurius/Caddyfile.new
+    echo "новый Caddyfile не прошёл validate — старый файл не тронут" >&2
+    exit 1
+fi
+
+if ! cp /opt/mercurius/Caddyfile.new /opt/mercurius/Caddyfile; then
+    rm -f /opt/mercurius/Caddyfile.new
+    cp -p "/opt/mercurius/Caddyfile.bak-__VERSION__" /opt/mercurius/Caddyfile
+    echo "запись Caddyfile сорвалась — восстановлен бэкап Caddyfile.bak-__VERSION__" >&2
+    exit 1
+fi
+rm -f /opt/mercurius/Caddyfile.new
+echo "Caddyfile обновлён: anwar.kz → cv-site-en, cv.anwar.kz → редирект на anwar.kz"
 REMOTE
+)
+    printf '%s\n' "${script//__VERSION__/$VERSION}"
 }
 
 remote_caddy_validate_deploy_script() {
@@ -510,16 +573,32 @@ REMOTE
 
 # --- Откат ----------------------------------------------------------------
 
-remote_stop_en_script() {
-    cat <<'REMOTE'
+# Проверка бэкапов — до любых изменений: опечатка в версии не должна гасить
+# cv-site-en и оставлять anwar.kz без бэкенда.
+remote_rollback_check_script() {
+    local script
+    script=$(cat <<'REMOTE'
 set -euo pipefail
-if docker container inspect cv-site-en >/dev/null 2>&1; then
-    docker stop cv-site-en
-    echo "cv-site-en остановлен"
-else
-    echo "контейнера cv-site-en нет — пропуск"
+cd /opt/cv-site
+compose_backup="docker-compose.yml.bak-__VERSION__"
+caddy_backup="/opt/mercurius/Caddyfile.bak-__VERSION__"
+missing=0
+if [ ! -f "$compose_backup" ]; then
+    echo "нет точного бэкапа $compose_backup" >&2
+    missing=1
 fi
+if [ ! -f "$caddy_backup" ]; then
+    echo "нет точного бэкапа $caddy_backup" >&2
+    missing=1
+fi
+if [ "$missing" -ne 0 ]; then
+    echo "откат не начат: не все бэкапы версии __VERSION__ на месте" >&2
+    exit 1
+fi
+echo "бэкапы версии __VERSION__ на месте"
 REMOTE
+)
+    printf '%s\n' "${script//__VERSION__/$ROLLBACK_VERSION}"
 }
 
 remote_restore_backups_script() {
@@ -545,41 +624,124 @@ REMOTE
     printf '%s\n' "${script//__VERSION__/$ROLLBACK_VERSION}"
 }
 
+# Команда up зависит от того, что записано в откаченном compose: бэкап второго
+# и последующих деплоев уже содержит cv-site-en, откат контента не должен его гасить.
 remote_rollback_up_script() {
     cat <<'REMOTE'
 set -euo pipefail
 cd /opt/cv-site
 docker compose config --quiet
-docker compose up -d cv-site
-docker compose ps cv-site
+services=(cv-site)
+if docker compose config --services | grep -qx 'cv-site-en'; then
+    services+=(cv-site-en)
+    echo "откат контента: поднимаю cv-site и cv-site-en на образах из бэкапа"
+else
+    echo "откат первого деплоя: поднимаю cv-site; cv-site-en остановится после reload Caddy"
+fi
+docker compose up -d "${services[@]}"
+docker compose ps "${services[@]}"
+sleep 1
+for name in "${services[@]}"; do
+    running=$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null || true)
+    if [ "$running" != "true" ]; then
+        echo "контейнер $name не запущен (Running=$running)" >&2
+        docker logs --tail 30 "$name" >&2 2>/dev/null || true
+        exit 1
+    fi
+    if ! docker exec "$name" wget -q -O /dev/null http://127.0.0.1/ 2>/dev/null; then
+        echo "контейнер $name не отвечает по HTTP" >&2
+        docker logs --tail 30 "$name" >&2 2>/dev/null || true
+        exit 1
+    fi
+done
+echo "сервисы из откаченного compose запущены и отвечают по HTTP"
 REMOTE
 }
 
+# Остановка — только после reload Caddy и только если сервиса нет ни в compose,
+# ни в Caddy: иначе получаем 502 на anwar.kz.
+remote_stop_en_script() {
+    cat <<'REMOTE'
+set -euo pipefail
+cd /opt/cv-site
+if docker compose config --services | grep -qx 'cv-site-en'; then
+    echo "в откаченном compose есть cv-site-en — контейнер не останавливаю"
+    exit 0
+fi
+if grep -q 'reverse_proxy cv-site-en:80' /opt/mercurius/Caddyfile; then
+    echo "Caddyfile всё ещё указывает на cv-site-en — контейнер не останавливаю" >&2
+    exit 0
+fi
+if docker container inspect cv-site-en >/dev/null 2>&1; then
+    docker stop cv-site-en
+    echo "cv-site-en остановлен: сервиса нет ни в compose, ни в Caddy"
+else
+    echo "контейнера cv-site-en нет — пропуск"
+fi
+REMOTE
+}
+
+# Проверка зависит от откаченного состояния: при сохранённом EN ждём рабочую
+# английскую страницу (200), при откате первого деплоя — возврат редиректа (301).
 remote_verify_rollback_script() {
     cat <<'REMOTE'
 set -euo pipefail
-anwar_code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://anwar.kz/)
-anwar_location=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 15 https://anwar.kz/)
+cd /opt/cv-site
 ru_code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://cv.anvart.ru/)
-echo "https://anwar.kz/ → $anwar_code $anwar_location"
 echo "https://cv.anvart.ru/ → $ru_code"
-if [ "$anwar_code" != "301" ]; then
-    echo "anwar.kz не редиректит: ожидался 301" >&2
-    exit 1
-fi
-case "$anwar_location" in
-    https://cv.anvart.ru*) ;;
-    *)
-        echo "anwar.kz редиректит не туда: $anwar_location" >&2
-        exit 1
-        ;;
-esac
 if [ "$ru_code" != "200" ]; then
     echo "cv.anvart.ru отвечает $ru_code — ожидался 200" >&2
     exit 1
 fi
-echo "откат подтверждён: anwar.kz снова редиректит на cv.anvart.ru"
+
+if grep -q 'reverse_proxy cv-site-en:80' /opt/mercurius/Caddyfile; then
+    anwar=$(curl -sS -o /dev/null -w '%{http_code} %{content_type}' --max-time 15 https://anwar.kz/)
+    echo "https://anwar.kz/ → $anwar"
+    case "$anwar" in
+        200\ text/html*) ;;
+        *)
+            echo "anwar.kz не отдаёт английскую страницу: $anwar" >&2
+            exit 1
+            ;;
+    esac
+    echo "откат контента подтверждён: anwar.kz отдаёт английскую страницу"
+else
+    anwar_code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://anwar.kz/)
+    anwar_location=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 15 https://anwar.kz/)
+    echo "https://anwar.kz/ → $anwar_code $anwar_location"
+    if [ "$anwar_code" != "301" ]; then
+        echo "anwar.kz не редиректит: ожидался 301" >&2
+        exit 1
+    fi
+    case "$anwar_location" in
+        https://cv.anvart.ru*) ;;
+        *)
+            echo "anwar.kz редиректит не туда: $anwar_location" >&2
+            exit 1
+            ;;
+    esac
+    echo "откат первого деплоя подтверждён: anwar.kz снова редиректит на cv.anvart.ru"
+fi
 REMOTE
+}
+
+# Аварийное восстановление compose из бэкапа: вызывается из on_error после
+# любого сбоя после удачного патча, чтобы файл не указывал на несобранный образ.
+remote_emergency_compose_restore_script() {
+    local script
+    script=$(cat <<'REMOTE'
+set -euo pipefail
+cd /opt/cv-site
+backup="docker-compose.yml.bak-__VERSION__"
+if [ ! -f "$backup" ]; then
+    echo "аварийное восстановление: нет бэкапа $backup" >&2
+    exit 1
+fi
+cp -p "$backup" docker-compose.yml
+echo "docker-compose.yml возвращён из бэкапа $backup"
+REMOTE
+)
+    printf '%s\n' "${script//__VERSION__/$VERSION}"
 }
 
 remote_last_backup_version() {
@@ -602,7 +764,14 @@ resolve_rollback_version() {
         return 0
     fi
     found=$(remote_last_backup_version 2>/dev/null || true)
-    ROLLBACK_VERSION="$found"
+    if [[ -n $found ]]; then
+        if ! valid_version "$found"; then
+            die "на сервере найдено имя бэкапа неверного вида: '$found'"
+        fi
+        ROLLBACK_VERSION="$found"
+    else
+        ROLLBACK_VERSION=""
+    fi
 }
 
 # --- Движок плана ---------------------------------------------------------
@@ -629,6 +798,8 @@ build_deploy_plan() {
     STEP_LABELS=()
     STEP_KINDS=()
     STEP_BODIES=()
+    COMPOSE_PATCHED=0
+    COMPOSE_PATCH_INDEX=-1
 
     WORK="${TMPDIR:-/tmp}/cv-site-deploy-$VERSION"
     RU_STAGE="$WORK/site"
@@ -642,11 +813,12 @@ build_deploy_plan() {
         "rsync -az --delete -e \"$RSYNC_RSH\" \"$EN_STAGE/\" \"$SERVER:$REMOTE_CV/releases/$VERSION-en/site/\""
     step_ssh "Правка $REMOTE_CV/docker-compose.yml: тег $VERSION и сервис cv-site-en" \
         "$(remote_compose_patch_script)"
+    COMPOSE_PATCH_INDEX=$((${#STEP_BODIES[@]} - 1))
     step_ssh "Проверка compose (docker compose config)" \
         "$(remote_compose_config_script)"
     step_ssh "Сборка образов cv-site:$VERSION и cv-site-en:$VERSION" \
         "$(remote_build_sites_script)"
-    step_ssh "Подъём cv-site и cv-site-en" \
+    step_ssh "Подъём cv-site и cv-site-en с проверкой Running и HTTP" \
         "$(remote_up_sites_script)"
     step_local "Обновление agent/server.py" \
         "rsync -az -e \"$RSYNC_RSH\" agent/server.py \"$SERVER:$REMOTE_CV/agent/server.py\""
@@ -668,6 +840,8 @@ build_rollback_plan() {
     STEP_LABELS=()
     STEP_KINDS=()
     STEP_BODIES=()
+    COMPOSE_PATCHED=0
+    COMPOSE_PATCH_INDEX=-1
 
     if [[ -z $ROLLBACK_VERSION ]]; then
         if [[ $ASSUME_YES -eq 1 ]]; then
@@ -676,17 +850,19 @@ build_rollback_plan() {
         ROLLBACK_VERSION="$PLACEHOLDER_VERSION"
     fi
 
-    step_ssh "Остановка cv-site-en (в старом compose этого сервиса нет)" \
-        "$(remote_stop_en_script)"
+    step_ssh "Проверка точных бэкапов версии $ROLLBACK_VERSION (до любых изменений)" \
+        "$(remote_rollback_check_script)"
     step_ssh "Восстановление docker-compose.yml и Caddyfile из бэкапов версии $ROLLBACK_VERSION" \
         "$(remote_restore_backups_script)"
-    step_ssh "Проверка compose и подъём cv-site" \
+    step_ssh "Проверка откаченного compose и подъём сервисов (с cv-site-en или без)" \
         "$(remote_rollback_up_script)"
     step_ssh "Проверка Caddyfile (caddy validate)" \
         "$(remote_caddy_validate_script)"
     step_ssh "Перезагрузка Caddy (caddy reload, не restart)" \
         "$(remote_caddy_reload_script)"
-    step_ssh "Проверка: anwar.kz снова редиректит на cv.anvart.ru" \
+    step_ssh "Остановка cv-site-en, только если его нет в откаченном compose (после reload)" \
+        "$(remote_stop_en_script)"
+    step_ssh "Проверка доменов: EN-состояние — 200, откат первого деплоя — 301" \
         "$(remote_verify_rollback_script)"
 }
 
@@ -733,8 +909,9 @@ print_rollback_header() {
     fi
     printf '  compose: %s/docker-compose.yml.bak-%s\n' "$REMOTE_CV" "$ROLLBACK_VERSION"
     printf '  Caddy:   %s/Caddyfile.bak-%s\n' "$REMOTE_CADDY" "$ROLLBACK_VERSION"
-    printf '\n  шаги: остановить cv-site-en → вернуть точные бэкапы → поднять cv-site →\n'
-    printf '        validate и reload Caddy → проверить редирект anwar.kz\n'
+    printf '\n  шаги: проверить бэкапы → вернуть точные бэкапы → поднять сервисы из бэкапа →\n'
+    printf '        validate и reload Caddy → остановить cv-site-en, только если его нет в бэкапе →\n'
+    printf '        проверить домены: EN-состояние — 200, откат первого деплоя — 301\n'
 }
 
 print_plan() {
@@ -767,6 +944,12 @@ execute_plan() {
     local i kind
     for i in "${!STEP_BODIES[@]}"; do
         kind="${STEP_KINDS[$i]}"
+        CURRENT_STEP="${STEP_LABELS[$i]}"
+        # Compose считается возможно пропатченным уже на входе в шаг: если шаг
+        # сорвётся после записи файла, on_error всё равно вернёт точный бэкап.
+        if [[ $MODE == deploy && $i -eq $COMPOSE_PATCH_INDEX ]]; then
+            COMPOSE_PATCHED=1
+        fi
         printf '\n=== [%d/%d] %s ===\n' \
             "$((i + 1))" "${#STEP_BODIES[@]}" "${STEP_LABELS[$i]}"
         case "$kind" in
@@ -788,14 +971,30 @@ execute_plan() {
 on_error() {
     local code=$?
     set +e
-    printf '\nШаг прерван (код %d). Состояние сервера может быть промежуточным.\n' "$code" >&2
-    if [[ $MODE == rollback ]]; then
-        printf 'Бэкапы не удалены; повторить откат: bash tools/deploy.sh --rollback %s --yes\n' \
-            "$ROLLBACK_VERSION" >&2
-    else
+    printf '\nШаг прерван (код %d): %s\n' "$code" "$CURRENT_STEP" >&2
+    printf 'Состояние сервера может быть промежуточным.\n' >&2
+
+    if [[ $MODE == deploy ]]; then
+        if [[ $COMPOSE_PATCHED -eq 1 ]]; then
+            printf 'Возвращаю docker-compose.yml из бэкапа %s…\n' \
+                "docker-compose.yml.bak-$VERSION" >&2
+            if ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' \
+                <<<"$(remote_emergency_compose_restore_script)"; then
+                printf 'docker-compose.yml восстановлен из точного бэкапа.\n' >&2
+            else
+                printf 'Не удалось вернуть docker-compose.yml автоматически: верните вручную из %s.\n' \
+                    "docker-compose.yml.bak-$VERSION" >&2
+            fi
+        fi
         printf 'Откат к состоянию до выкатки: bash tools/deploy.sh --rollback %s --yes\n' \
             "$VERSION" >&2
+    else
+        printf 'Бэкапы не удалены; повторить откат: bash tools/deploy.sh --rollback %s --yes\n' \
+            "$ROLLBACK_VERSION" >&2
     fi
+
+    # Без явного exit ERR-ловушка, вернув 0, подавляет set -e и план продолжается.
+    exit "$code"
 }
 
 # --- Разбор аргументов ----------------------------------------------------
@@ -831,6 +1030,9 @@ parse_args() {
                 ;;
             *)
                 if [[ $MODE == rollback && -z $ROLLBACK_VERSION_ARG ]]; then
+                    if ! valid_version "$1"; then
+                        die "недопустимая версия отката: '$1' (ожидается YYYYMMDD-HHMM)"
+                    fi
                     ROLLBACK_VERSION_ARG="$1"
                     shift
                 else
