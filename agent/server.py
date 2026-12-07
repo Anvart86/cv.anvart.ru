@@ -68,6 +68,7 @@ MAX_HISTORY = 4            # реплик истории
 MAX_HISTORY_MSG = 1500     # символов в реплике истории
 MAX_ACTIONS = 3            # действий на один ответ
 CORPUS_TTL = 3600          # секунд
+CORPUS_FAIL_TTL = 300      # после сбоя загрузки язык не дёргаем 5 минут (негативный кэш)
 
 SECTIONS = {
     "summary": "Кратко о кандидате",
@@ -170,20 +171,29 @@ def corpus_url(lang):
 
 _corpus = {lang: {"text": "", "cards": [], "hash": "", "ts": 0.0} for lang in ("ru", "en")}
 _corpus_locks = {lang: threading.Lock() for lang in _corpus}  # свой замок: сборка en не держит ru
+_fail = {}  # lang → (время неудачи, текст ошибки): пока не истекло CORPUS_FAIL_TTL, в сеть не ходим
 
 
 def _refresh(lang):
     """Обновить корпус языка из его страницы. Вызывать под замком этого языка.
 
-    При сбое прежний корпус живёт ещё 5 минут.
+    При сбое прежний корпус живёт ещё 5 минут. Если корпуса нет вовсе, неудача запоминается
+    в _fail: английский посетитель не должен ждать сетевой таймаут на каждом вопросе и health.
+    Русский путь негативный кэш не использует — подменяться ему нечем, пусть восстанавливается сразу.
     """
     c = _corpus[lang]
     if c["text"] and time.time() - c["ts"] < CORPUS_TTL:
         return c
+    if lang == "en" and _fail.get(lang):
+        failed, err = _fail[lang]
+        if time.time() - failed < CORPUS_FAIL_TTL:
+            left = CORPUS_FAIL_TTL - (time.time() - failed)
+            raise RuntimeError(f"{err}; повтор через {left:.0f} с")
     url = corpus_url(lang)
     try:
         if url.startswith("file://"):
-            page = open(url[7:], encoding="utf-8").read()
+            with open(url[7:], encoding="utf-8") as f:
+                page = f.read()
         else:
             with urllib.request.urlopen(url, timeout=10) as r:
                 page = r.read().decode("utf-8")
@@ -191,9 +201,11 @@ def _refresh(lang):
         if len(text) < 2000:
             raise ValueError(f"корпус подозрительно мал: {len(text)} символов")
         c.update(text=text, cards=cards, hash=h, ts=time.time())
+        _fail.pop(lang, None)
         return c
-    except Exception:
+    except Exception as e:
         if not c["text"]:  # нечего показывать — пусть решает вызывающий
+            _fail[lang] = (time.time(), str(e))
             raise
         c["ts"] = time.time() - CORPUS_TTL + 300  # повторить через 5 минут
         return c
