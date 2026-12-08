@@ -18,8 +18,9 @@
 #   /opt/cv-site/agent-image.bak-<версия> тег снимка агента до выкатки
 #                                         (cv-agent:pre-<версия>), а не image ID:
 #                                         образ работающего контейнера мог быть
-#                                         вычищен из store, docker commit берёт
-#                                         файловую систему живого контейнера
+#                                         вычищен из store. Снимок собирается из
+#                                         agent/server.py.bak-<версия> и
+#                                         agent/Dockerfile, без runtime-секретов
 #   /opt/cv-site/agent/server.py.bak-<версия>, agent.env.bak-<версия>
 #                                         исходники агента до выкатки
 #   /opt/cv-site/.deploy.lock             блокировка параллельных выкаток (owner, started);
@@ -570,27 +571,51 @@ cd /opt/cv-site
 version="__VERSION__"
 snapshot="agent-image.bak-$version"
 tag="cv-agent:pre-$version"
-if ! docker container inspect cv-agent >/dev/null 2>&1; then
+source_backup="agent/server.py.bak-$version"
+tmp="agent-snapshot-$version"
+cleanup() { rm -rf "$tmp"; }
+trap cleanup EXIT
+
+if [ ! -f "$source_backup" ]; then
     rm -f "$snapshot"
-    echo "контейнера cv-agent нет — снимок образа агента не нужен"
+    echo "нет $source_backup — снимок агента не нужен: исходника до выкатки нет"
     exit 0
 fi
+if [ ! -f agent/Dockerfile ]; then
+    echo "нет agent/Dockerfile — снимок агента не собрать, выкатка остановлена до изменений" >&2
+    exit 1
+fi
 rm -f "$snapshot"
-# Снимок — новый образ из файловой системы работающего контейнера. Ссылаться на
-# docker inspect -f '{{.Image}}' нельзя: этот образ мог быть вычищен из store
-# (подтверждено на сервере: image inspect по .Image контейнера → NOT_FOUND),
-# и тогда откат не вернул бы ничего.
-if ! commit_output=$(docker commit cv-agent "$tag" 2>&1); then
-    echo "docker commit cv-agent $tag не удался: $commit_output" >&2
+# Снимок собирается из исходника до выкатки, а не из работающего контейнера:
+# docker commit запекал бы runtime-env (YANDEX_GPT_KEY, IP_SALT, …) в образ,
+# а образ работающего контейнера мог быть вычищен из store (подтверждено на
+# сервере: image inspect по .Image контейнера → NOT_FOUND).
+rm -rf "$tmp"
+mkdir -p "$tmp"
+cp -p agent/Dockerfile "$tmp/Dockerfile"
+cp -p "$source_backup" "$tmp/server.py"
+
+if ! build_output=$(docker build -q -t "$tag" "$tmp" 2>&1); then
+    echo "docker build $tag из $source_backup не удался: $build_output" >&2
     echo "снимок агента не создан — выкатка остановлена до изменений" >&2
     exit 1
 fi
 if ! image_id=$(docker image inspect -f '{{.Id}}' "$tag" 2>/dev/null); then
-    echo "после docker commit тег $tag не найден в store — выкатка остановлена до изменений" >&2
+    echo "после docker build тег $tag не найден в store — выкатка остановлена до изменений" >&2
     exit 1
 fi
+
+# Runtime-секреты приходят из agent.env через compose; в образе их быть не должно.
+if secrets=$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$tag" \
+        | grep -E '^(YANDEX_GPT_KEY|YANDEX_FOLDER_ID|IP_SALT|TG_BOT_TOKEN|TG_CHAT_ID)=.'); then
+    echo "в образе $tag оказались секреты окружения — снимок не годится:" >&2
+    printf '%s\n' "$secrets" | sed 's/=.*/=<значение скрыто>/' >&2
+    echo "выкатка остановлена до изменений" >&2
+    exit 1
+fi
+
 printf '%s\n' "$tag" > "$snapshot"
-echo "снимок агента до выкатки: $snapshot → тег $tag (image $image_id)"
+echo "снимок агента до выкатки: $snapshot → тег $tag (image $image_id, собран из $source_backup)"
 REMOTE
 )
     printf '%s\n' "${script//__VERSION__/$VERSION}"
@@ -1525,8 +1550,8 @@ build_deploy_plan() {
     step_ssh "Резервные копии docker-compose.yml, Caddyfile, agent/server.py и agent.env, каталоги релиза" \
         "$(remote_backup_script)"
     # Снимок — сразу после бэкапов и до rsync: при любом сбое дальше он уже есть,
-    # а docker commit не трогает работающий контейнер.
-    step_ssh "Снимок работающего cv-agent: docker commit → cv-agent:pre-$VERSION (agent-image.bak-$VERSION)" \
+    # а сборка из исходника до выкатки не трогает работающий контейнер.
+    step_ssh "Сборка снимка агента из agent/server.py.bak-$VERSION → cv-agent:pre-$VERSION (agent-image.bak-$VERSION)" \
         "$(remote_agent_snapshot_script)"
     step_local "rsync русского релиза ($VERSION)" \
         "rsync -az --delete -e \"$RSYNC_RSH\" \"$RU_STAGE/\" \"$SERVER:$REMOTE_CV/releases/$VERSION/site/\""
