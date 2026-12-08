@@ -190,6 +190,10 @@ run_check() {
 
     if [[ ${#PROBLEMS[@]} -eq 0 ]]; then
         python3 tools/check_i18n.py || problem "check_i18n.py нашёл расхождения"
+        python3 -m py_compile agent/server.py || problem "agent/server.py не компилируется"
+        if ! (cd agent && python3 -m unittest test_server.py >/dev/null 2>&1); then
+            problem "тесты агента не проходят: cd agent && python3 -m unittest test_server.py -v"
+        fi
     fi
 
     if [[ ${#PROBLEMS[@]} -gt 0 ]]; then
@@ -445,6 +449,54 @@ set -euo pipefail
 cd /opt/cv-site
 docker compose --profile agent up -d cv-agent
 docker compose ps cv-agent
+# up -d возвращает 0 и для контейнера, который сразу упал: проверяем Running.
+running=""
+for _ in $(seq 1 15); do
+    running=$(docker inspect -f '{{.State.Running}}' cv-agent 2>/dev/null || true)
+    if [ "$running" = "true" ]; then
+        break
+    fi
+    sleep 2
+done
+if [ "$running" != "true" ]; then
+    echo "контейнер cv-agent не запущен (Running=$running)" >&2
+    docker logs --tail 30 cv-agent >&2 2>/dev/null || true
+    exit 1
+fi
+# Агент сначала собирает оба корпуса и только потом слушает порт: ждём до 60 с.
+health=""
+for _ in $(seq 1 30); do
+    health=$(docker exec cv-agent python3 -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8080/api/agent/health',timeout=5).read().decode())" 2>/dev/null || true)
+    if [ -n "$health" ]; then
+        break
+    fi
+    sleep 2
+done
+if [ -z "$health" ]; then
+    echo "cv-agent не ответил на /api/agent/health за 60 с" >&2
+    docker logs --tail 30 cv-agent >&2 2>/dev/null || true
+    exit 1
+fi
+# Требование — "ok": true и непустой русский корпус; без английского только предупреждение.
+printf '%s' "$health" | python3 -c '
+import json
+import sys
+
+try:
+    data = json.load(sys.stdin)
+except ValueError:
+    print("health: ответ не разобран как JSON", file=sys.stderr)
+    raise SystemExit(1)
+ru = data.get("ru") or {}
+en = data.get("en") or {}
+if data.get("ok") is not True or not ru.get("corpus") or not ru.get("chars"):
+    print("health: ok != true или русский корпус пуст: " + str(data), file=sys.stderr)
+    raise SystemExit(1)
+print("health: ok, ru=" + str(ru.get("corpus")) + ", en=" + str(en.get("corpus") or "нет"))
+if not en.get("corpus"):
+    print("предупреждение: английский корпус не собран — EN-ответы пойдут по-русски", file=sys.stderr)
+'
+echo "cv-agent запущен, health в порядке"
 REMOTE
 }
 

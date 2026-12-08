@@ -1,6 +1,7 @@
 """Проверки выбора языка агентом. Запуск: cd agent && python3 -m unittest test_server.py -v."""
 import contextlib
 import io
+import json
 import os
 import tempfile
 import time
@@ -36,6 +37,63 @@ class LangTest(unittest.TestCase):
     def test_corpus_url_switches(self):
         self.assertEqual(server.corpus_url("en"), server.SITE_URL_EN)
         self.assertEqual(server.corpus_url("ru"), server.SITE_URL)
+
+
+class HandlerErrorsTest(unittest.TestCase):
+    """Ошибки HTTP-слоя: страница печатает error как есть, поэтому язык важен."""
+
+    @staticmethod
+    def call(payload, content_type="application/json"):
+        raw = json.dumps(payload).encode()
+        sent = []
+
+        class FakeHandler(server.Handler):
+            path = "/api/agent"
+
+            def __init__(self):
+                self.headers = {"Content-Type": content_type,
+                                "Content-Length": str(len(raw))}
+                self.rfile = io.BytesIO(raw)
+                self.client_address = ("127.0.0.1", 1)
+
+            def _json(self, code, obj):
+                sent.append((code, obj))
+
+        FakeHandler().do_POST()
+        return sent[-1]
+
+    def test_busy_error_follows_request_lang(self):
+        held = 0
+        try:
+            while server._parallel.acquire(blocking=False):
+                held += 1
+            self.assertEqual(held, server.MAX_PARALLEL)
+            code_en, obj_en = self.call({"message": "Hello", "lang": "en"})
+            code_ru, obj_ru = self.call({"message": "Здравствуйте"})
+        finally:
+            for _ in range(held):
+                server._parallel.release()
+        self.assertEqual((code_en, code_ru), (429, 429))
+        self.assertEqual(obj_en["error"], server.TEXTS["en"]["busy"])
+        self.assertEqual(obj_ru["error"], server.TEXTS["ru"]["busy"])
+        self.assertIn("busy with other visitors", obj_en["error"])
+        self.assertIn("занят другими посетителями", obj_ru["error"])
+
+    def test_internal_error_is_english_for_lang_en(self):
+        def boom(payload, ip):
+            raise RuntimeError("boom")
+
+        out = io.StringIO()
+        with mock.patch.object(server, "answer", boom), contextlib.redirect_stdout(out):
+            code, obj = self.call({"message": "Hello", "lang": "en"})
+        self.assertEqual(code, 500)
+        self.assertEqual(obj["error"], "Internal agent error.")
+        self.assertIn("RuntimeError: boom", out.getvalue())
+
+    def test_client_errors_are_neutral_english(self):
+        code, obj = self.call({"message": "Здравствуйте", "lang": "ru"},
+                              content_type="text/plain")
+        self.assertEqual((code, obj), (415, {"error": "JSON required"}))
 
 
 class CorpusTest(unittest.TestCase):
