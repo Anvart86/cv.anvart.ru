@@ -17,7 +17,8 @@ FILLER_RU = "Русский текст о кандидате. " * 120   # бол
 FILLER_EN = "English text about the candidate. " * 120
 PAGE = """<html><body>
 <header class="header"><p>{filler}</p></header>
-<section id="summary"><p>{filler}</p></section>
+<section id="summary"><p>{filler}</p>
+<div data-agent-id="summary-card"><p>{filler}</p></div></section>
 </body></html>"""
 
 
@@ -118,6 +119,27 @@ class CorpusTest(unittest.TestCase):
         for c in server._corpus.values():
             c.update(text="", cards=[], hash="", ts=0.0)
         server._fail.clear()
+
+    def test_get_corpus_returns_snapshot_copy(self):
+        """answer() читает text/cards/hash одного обновления: возвращённый dict — копия."""
+        server.SITE_URL, server.SITE_URL_EN = self.ru_url, self.en_url
+        first = server.get_corpus("ru")
+        self.assertEqual(first["cards"], ["summary-card"])
+        cached_hash = first["hash"]
+
+        first["cards"].clear()
+        first["text"] = "подмена"
+        first["hash"] = "подмена"
+
+        second = server.get_corpus("ru")
+        self.assertIsNot(first, second)
+        self.assertIsNot(first["cards"], second["cards"])
+        self.assertEqual(second["cards"], ["summary-card"])
+        self.assertNotEqual(second["text"], "подмена")
+        self.assertEqual(second["hash"], cached_hash)
+        self.assertEqual(server._corpus["ru"]["hash"], cached_hash)
+        self.assertNotEqual(server._corpus["ru"]["text"], "подмена")
+        self.assertEqual(server._corpus["ru"]["cards"], ["summary-card"])
 
     def test_en_fallback_and_strict_mode(self):
         server.SITE_URL, server.SITE_URL_EN = self.ru_url, self.missing

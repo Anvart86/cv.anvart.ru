@@ -212,8 +212,10 @@ def _refresh(lang):
 
 
 def get_corpus(lang="ru", fallback=True):
-    """Корпус языка: ключи text, cards, hash, ts.
+    """Корпус языка: ключи text, cards, hash, ts — всегда снимок, а не живой dict.
 
+    Копия нужна, чтобы answer() читал text, cards и hash одного и того же
+    обновления: refresh раз в час не должен подменить поля между чтениями.
     Английский не собрался и fallback=True — возвращается русский корпус (факты и id карточек
     те же), с предупреждением в stdout. fallback=False бросает исключение: так health отличает
     «английского нет» от «есть русский».
@@ -221,14 +223,19 @@ def get_corpus(lang="ru", fallback=True):
     lang = "en" if lang == "en" else "ru"
     try:
         with _corpus_locks[lang]:
-            return _refresh(lang)
+            return _corpus_copy(_refresh(lang))
     except Exception as e:
         if lang == "ru" or not fallback:
             print(f"corpus {lang}: {e}", flush=True)
             raise
         print(f"corpus {lang}: {e} fallback ru", flush=True)
     with _corpus_locks["ru"]:
-        return _refresh("ru")
+        return _corpus_copy(_refresh("ru"))
+
+
+def _corpus_copy(c):
+    """Снимок кэша корпуса: cards — новый список, чтобы вызывающий его не менял."""
+    return {"text": c["text"], "cards": list(c["cards"]), "hash": c["hash"], "ts": c["ts"]}
 
 
 def _corpus_info(c):
@@ -765,7 +772,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/agent/health":
             with _corpus_locks["ru"]:
-                ru = dict(_corpus["ru"])  # как раньше: health только сообщает, что уже собрано
+                ru = _corpus_copy(_corpus["ru"])  # как раньше: health только сообщает, что уже собрано
             try:
                 en = get_corpus("en", fallback=False)  # без подмены: английского нет — null
             except Exception:
