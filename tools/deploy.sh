@@ -580,10 +580,23 @@ tmp="agent-snapshot-$version"
 cleanup() { rm -rf "$tmp"; }
 trap cleanup EXIT
 
-if ! docker container inspect cv-agent >/dev/null 2>&1; then
-    rm -f "$snapshot"
-    echo "контейнера cv-agent нет — снимок агента не нужен"
-    exit 0
+# Ошибка Docker (daemon/сеть) — не то же самое, что отсутствие контейнера:
+# «No such object» означает, что снимок не нужен, остальное — стоп до изменений.
+if inspect_error=$(docker container inspect cv-agent 2>&1 >/dev/null); then
+    :
+else
+    case "$inspect_error" in
+        *"No such object"* | *"No such container"*)
+            rm -f "$snapshot"
+            echo "контейнера cv-agent нет — снимок агента не нужен"
+            exit 0
+            ;;
+        *)
+            echo "docker container inspect cv-agent не удался: $inspect_error" >&2
+            echo "наличие контейнера не проверено — выкатка остановлена до изменений" >&2
+            exit 1
+            ;;
+    esac
 fi
 # Контейнер есть, значит откатывать будет что: без исходника и env до выкатки
 # снимок неполон, и это стоп до изменений, а не штатный пропуск.
@@ -805,7 +818,14 @@ set_status() { printf '%s\n' "$1" > "$status_file"; }
 
 # Статус сразу пессимистичный: если шаг убьют, итог не будет «ok».
 set_status "failed start"
-if ! docker compose --profile agent config --services 2>/dev/null | grep -qx 'cv-agent'; then
+# Сначала сам разбор compose: ошибка config — это не «сервиса нет».
+if ! compose_services=$(docker compose --profile agent config --services 2>&1); then
+    set_status "failed compose-config"
+    echo "docker compose --profile agent config --services не удался: $compose_services" >&2
+    echo "состав откаченного compose не проверен — агент не восстановлен" >&2
+    exit 1
+fi
+if ! printf '%s\n' "$compose_services" | grep -qx 'cv-agent'; then
     set_status "ok none"
     echo "восстанавливаемый compose без сервиса cv-agent — агент не откатывается"
     exit 0
@@ -1197,15 +1217,31 @@ if [ ! -f "$caddy_backup" ]; then
     exit 1
 fi
 stamp=$(date +%Y%m%d-%H%M%S)
-cp -p docker-compose.yml "docker-compose.yml.bak-pre-rollback-__VERSION__-$stamp"
-cp -p /opt/mercurius/Caddyfile "/opt/mercurius/Caddyfile.bak-pre-rollback-__VERSION__-$stamp"
-echo "страховочные копии: docker-compose.yml.bak-pre-rollback-__VERSION__-$stamp, /opt/mercurius/Caddyfile.bak-pre-rollback-__VERSION__-$stamp"
+compose_safety="docker-compose.yml.bak-pre-rollback-__VERSION__-$stamp"
+caddy_safety="/opt/mercurius/Caddyfile.bak-pre-rollback-__VERSION__-$stamp"
+cp -p docker-compose.yml "$compose_safety"
+cp -p /opt/mercurius/Caddyfile "$caddy_safety"
+echo "страховочные копии: $compose_safety, $caddy_safety"
+# Проверка прямо перед записью: текст Caddyfile вне блоков визитки должен
+# совпадать с бэкапом. Иначе откат затрёт правку n8n/mail/global — не пишем
+# ничего (ни compose, ни Caddyfile) и оставляем ручной возврат.
+if ! python3 - /opt/mercurius/Caddyfile "$caddy_backup" <<'PY'
+__CADDY_NON_CV_PY__
+PY
+then
+    echo "Caddyfile НЕ возвращён: текст вне блоков визитки изменён после бэкапа." >&2
+    echo "docker-compose.yml тоже не тронут. Страховочные копии: $compose_safety, $caddy_safety" >&2
+    echo "Верните вручную, если это безопасно:" >&2
+    echo "  diff -u $caddy_safety $caddy_backup && cp -p $caddy_backup /opt/mercurius/Caddyfile" >&2
+    exit 1
+fi
 cp -p "$compose_backup" docker-compose.yml
 cp -p "$caddy_backup" /opt/mercurius/Caddyfile
 echo "восстановлены точные бэкапы версии __VERSION__"
 REMOTE
 )
-    printf '%s\n' "${script//__VERSION__/$ROLLBACK_VERSION}"
+    script="${script//__VERSION__/$ROLLBACK_VERSION}"
+    printf '%s\n' "${script//__CADDY_NON_CV_PY__/$(caddy_non_cv_python)}"
 }
 
 # Команда up зависит от того, что записано в откаченном compose: бэкап второго
