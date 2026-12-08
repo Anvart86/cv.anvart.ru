@@ -12,7 +12,11 @@
      в compose-бэкапе; `reverse_proxy cv-site:80` — сервиса `cv-site`.
   2. Каждый хост из ТЕКУЩЕГО Caddyfile должен быть в Caddy-бэкапе: откат
      вернул бы файл без живого хоста.
-  3. Если в compose-бэкапе есть `cv-agent`, файл `--agent-image` должен быть
+  3. Не-CV блоки (все, чьи хосты не входят целиком в набор CV-хостов) должны
+     совпадать по нормализованному тексту: блок с теми же хостами, изменённый
+     после бэкапа, означает, что откат затрёт правку n8n/mail. CV-блоки не
+     сравниваются — их и откатываем.
+  4. Если в compose-бэкапе есть `cv-agent`, файл `--agent-image` должен быть
      непустым. По умолчанию это предупреждение (легаси-пары 1232/1238/1245
      созданы до фикса), с `--require-agent-snapshot` — ошибка.
 
@@ -39,6 +43,9 @@ UPSTREAM_RE = re.compile(r"\breverse_proxy\s+([^\s{]+)")
 
 # Upstream Caddy → сервис compose, без которого домен получит 502.
 UPSTREAM_SERVICE = {"cv-site-en:80": "cv-site-en", "cv-site:80": "cv-site"}
+
+# Хосты, которые принадлежат cv-site и откатываются вместе с его блоками.
+CV_HOSTS = {"cv.anvart.ru", "anwar.kz", "www.anwar.kz", "cv.anwar.kz"}
 
 
 def read_text(path: Path) -> str:
@@ -76,28 +83,54 @@ def compose_services(text: str) -> dict[str, dict[str, str]]:
 
 
 def caddy_blocks(text: str) -> list[dict]:
-    """Блоки сайтов Caddy: [{'hosts': [...], 'upstreams': [...]}] в порядке файла."""
+    """Блоки сайтов Caddy: [{'hosts': [...], 'upstreams': [...], 'lines': [...]}]."""
     blocks: list[dict] = []
     depth = 0
     current: dict | None = None
     for line in text.splitlines():
         if depth == 0:
             match = HOST_RE.match(line)
-            if match:
-                current = {
-                    "hosts": [host.strip() for host in match.group(1).split(",")],
-                    "upstreams": [],
-                }
-                blocks.append(current)
-            depth += line.count("{") - line.count("}")
-            continue
+            if not match:
+                continue
+            current = {
+                "hosts": [host.strip() for host in match.group(1).split(",")],
+                "upstreams": [],
+                "lines": [],
+            }
+            blocks.append(current)
+        current["lines"].append(line)
         upstream = UPSTREAM_RE.search(line)
-        if upstream and current is not None:
+        if upstream:
             current["upstreams"].append(upstream.group(1))
         depth += line.count("{") - line.count("}")
-        if depth == 0:
+        if depth <= 0:
+            depth = 0
             current = None
     return blocks
+
+
+def normalized_block(block: dict) -> str:
+    """Текст блока без отступов, пустых строк и комментариев — для сравнения."""
+    lines: list[str] = []
+    for line in block["lines"]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        lines.append(" ".join(stripped.split()))
+    return "\n".join(lines)
+
+
+def block_key(block: dict) -> tuple[str, ...]:
+    return tuple(sorted(set(block["hosts"])))
+
+
+def non_cv_blocks(blocks: list[dict]) -> dict[tuple[str, ...], dict]:
+    """Блоки, которые откат CV не должен трогать: n8n, mail и прочее."""
+    return {
+        block_key(block): block
+        for block in blocks
+        if not set(block["hosts"]) <= CV_HOSTS
+    }
 
 
 def hosts_of(blocks: list[dict]) -> list[str]:
@@ -175,6 +208,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"текущий Caddyfile: {args.caddy_current}")
     print("  hosts: " + (", ".join(current_hosts) or "нет"))
 
+    backup_non_cv = non_cv_blocks(backup_blocks)
+    current_non_cv = non_cv_blocks(current_blocks)
+    print("  не-CV блоки (не откатываются): "
+          + (", ".join(", ".join(key) for key in current_non_cv) or "нет"))
+
     for upstream in sorted(upstreams):
         service = UPSTREAM_SERVICE.get(upstream)
         if service and service not in services:
@@ -188,6 +226,17 @@ def main(argv: list[str] | None = None) -> int:
             f"хост {host} есть в текущем Caddyfile, но его нет в Caddy-бэкапе: "
             "откат удалит живой сайт"
         )
+
+    for key, current_block in current_non_cv.items():
+        backup_block = backup_non_cv.get(key)
+        if backup_block is None:
+            # Новый не-CV блок: его хосты уже поймала проверка missing_hosts.
+            continue
+        if normalized_block(current_block) != normalized_block(backup_block):
+            problems.append(
+                "блок " + ", ".join(key) + " изменён после бэкапа: "
+                "откат затрёт правку n8n/mail"
+            )
 
     print("снимок образа агента: " + snapshot_state)
     if "cv-agent" in services:

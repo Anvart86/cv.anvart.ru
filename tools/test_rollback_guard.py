@@ -137,6 +137,32 @@ class GuardTest(unittest.TestCase):
         self.assertIn("n8n.anvart.ru", done.stderr)
         self.assertIn("откат удалит живой сайт", done.stderr)
 
+    def test_non_cv_block_change_is_blocked(self) -> None:
+        """Правку маршрута n8n после бэкапа откат не должен затирать."""
+        compose = self.write("compose.yml", COMPOSE_FULL)
+        caddy = self.write("Caddyfile.bak", CADDY_FULL)
+        current = self.write("Caddyfile", CADDY_FULL.replace("reverse_proxy n8n:5678",
+                                                             "reverse_proxy n8n:9999"))
+        done = self.run_guard(*self.args(compose, caddy, current))
+        self.assertEqual(done.returncode, 1, done.stderr + done.stdout)
+        self.assertIn("n8n.anvart.ru", done.stderr)
+        self.assertIn("затрёт правку n8n/mail", done.stderr)
+
+    def test_cv_block_change_is_allowed(self) -> None:
+        """CV-блоки откатываются намеренно: их расхождение не блокирует откат."""
+        compose = self.write("compose.yml", COMPOSE_FULL)
+        caddy = self.write("Caddyfile.bak", CADDY_FULL.replace(
+            "anwar.kz, www.anwar.kz {\n",
+            "anwar.kz, www.anwar.kz {\n"
+            "    handle /automation.html {\n"
+            "        redir https://cv.anvart.ru/automation.html permanent\n"
+            "    }\n",
+        ))
+        current = self.write("Caddyfile", CADDY_FULL)
+        done = self.run_guard(*self.args(compose, caddy, current))
+        self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
+        self.assertIn("Итог: пара согласована", done.stdout)
+
     def test_empty_agent_snapshot_warns_by_default(self) -> None:
         compose = self.write("compose.yml", COMPOSE_FULL)
         caddy = self.write("Caddyfile.bak", CADDY_FULL)
