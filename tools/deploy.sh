@@ -32,8 +32,10 @@
 # (reload, не restart: на этом Caddy висят n8n, anvart.ru и релеи).
 #
 # Откат сначала проверяет пару бэкапов локально (tools/rollback_guard.py) и
-# только потом пишет на сервер. Порядок отката: сайты из бэкапа, затем агент —
-# его health может требовать английский корпус, а тот берётся с cv-site-en.
+# только потом пишет на сервер. Порядок отката: сайты и маршруты из бэкапа,
+# затем агент — его health может требовать английский корпус, а тот берётся с
+# cv-site-en. Шаг агента soft: его сбой не отменяет возврат сайтов, а даёт
+# частичный статус и итоговый код 1 (agent-restore.status).
 #
 # Ни одна команда этого скрипта не выполняется без `--yes`.
 
@@ -75,6 +77,8 @@ AGENT_TOUCHED=0
 AGENT_TOUCH_INDEX=-1
 LOCK_TAKEN=0
 LOCK_INDEX=-1
+AGENT_RESTORE_INDEX=-1
+AGENT_RESTORE_CODE=0
 RUN_ID=""
 CURRENT_STEP=""
 
@@ -576,15 +580,19 @@ tmp="agent-snapshot-$version"
 cleanup() { rm -rf "$tmp"; }
 trap cleanup EXIT
 
-if [ ! -f "$source_backup" ]; then
+if ! docker container inspect cv-agent >/dev/null 2>&1; then
     rm -f "$snapshot"
-    echo "нет $source_backup — снимок агента не нужен: исходника до выкатки нет"
+    echo "контейнера cv-agent нет — снимок агента не нужен"
     exit 0
 fi
-if [ ! -f agent/Dockerfile ]; then
-    echo "нет agent/Dockerfile — снимок агента не собрать, выкатка остановлена до изменений" >&2
-    exit 1
-fi
+# Контейнер есть, значит откатывать будет что: без исходника и env до выкатки
+# снимок неполон, и это стоп до изменений, а не штатный пропуск.
+for required in "$source_backup" "agent.env.bak-$version" agent/Dockerfile; do
+    if [ ! -f "$required" ]; then
+        echo "нет $required — снимок агента не собрать, выкатка остановлена до изменений" >&2
+        exit 1
+    fi
+done
 rm -f "$snapshot"
 # Снимок собирается из исходника до выкатки, а не из работающего контейнера:
 # docker commit запекал бы runtime-env (YANDEX_GPT_KEY, IP_SALT, …) в образ,
@@ -606,8 +614,12 @@ if ! image_id=$(docker image inspect -f '{{.Id}}' "$tag" 2>/dev/null); then
 fi
 
 # Runtime-секреты приходят из agent.env через compose; в образе их быть не должно.
-if secrets=$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$tag" \
-        | grep -E '^(YANDEX_GPT_KEY|YANDEX_FOLDER_ID|IP_SALT|TG_BOT_TOKEN|TG_CHAT_ID)=.'); then
+# Ошибка чтения Config.Env — это «не проверено», а не «секретов нет».
+if ! envs=$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$tag" 2>/dev/null); then
+    echo "docker image inspect $tag (Config.Env) не удался — секреты не проверены, выкатка остановлена до изменений" >&2
+    exit 1
+fi
+if secrets=$(printf '%s\n' "$envs" | grep -E '^(YANDEX_GPT_KEY|YANDEX_FOLDER_ID|IP_SALT|TG_BOT_TOKEN|TG_CHAT_ID)=.'); then
     echo "в образе $tag оказались секреты окружения — снимок не годится:" >&2
     printf '%s\n' "$secrets" | sed 's/=.*/=<значение скрыто>/' >&2
     echo "выкатка остановлена до изменений" >&2
@@ -677,17 +689,20 @@ def check_block(name, block):
 if data.get("ok") is not True:
     problems.append("ok != true: " + repr(data.get("ok")))
 ru_corpus = check_block("ru", block_of("ru"))
-en_block = block_of("en")
-en_present = bool(en_block)
+en_value = data.get("en")
 en_corpus = ""
-if en_present:
-    en_corpus = check_block("en", en_block)
+if en_value is None:
+    # null (или отсутствующий ключ) — это «английского нет», а не ошибка формата.
+    if require_en:
+        problems.append("en: корпус не отдан (null), а он обязателен для этого состояния")
+    else:
+        warnings.append("en: корпус не отдан (null) — английская версия недоступна, проверка без EN")
+elif not isinstance(en_value, dict):
+    problems.append("en: ожидался объект или null, получено " + repr(en_value))
+else:
+    en_corpus = check_block("en", en_value)
     if ru_corpus and en_corpus and ru_corpus == en_corpus:
         problems.append("ru и en совпадают: английский корпус подменён русским")
-elif require_en:
-    problems.append("en: корпус не отдан, а он обязателен для этого состояния")
-else:
-    warnings.append("en: корпус не отдан — английская версия недоступна, проверка без EN")
 
 for warning in warnings:
     print("health, предупреждение: " + warning, file=sys.stderr)
@@ -696,7 +711,7 @@ if problems:
     print("health отклонён: " + "; ".join(problems), file=sys.stderr)
     print("полный ответ health: " + raw.strip(), file=sys.stderr)
     raise SystemExit(1)
-print("health: ok, ru=" + ru_corpus + ", en=" + (en_corpus if en_present else "нет"))
+print("health: ok, ru=" + ru_corpus + ", en=" + (en_corpus if en_corpus else "нет"))
 PY
 }
 
@@ -766,8 +781,12 @@ REMOTE
 # Восстановление агента из снимка: общий шаг отката и on_error деплоя.
 # В снимке лежит тег (cv-agent:pre-<версия>), но старые файлы с image ID тоже
 # принимаются: docker image inspect понимает оба вида. Без снимка (легаси-пары
-# 1232/1238/1245) агент не откатывается — это печатается громко и не выдаётся
-# за успешный откат.
+# 1232/1238/1245) агент не откатывается — статус missing-snapshot, код 1:
+# soft-шаг отката не прерывает возврат сайтов, но итог будет частичным.
+#
+# Результат для soft-обёртки и финальной проверки пишется в
+# /opt/cv-site/agent-restore.status: ok <тег> | ok none | missing-snapshot |
+# failed <кратко>.
 #
 # EN в health требуется только если восстановленные compose и Caddyfile
 # действительно поднимают cv-site-en: при откате к первому деплою английского
@@ -781,21 +800,29 @@ version="__VERSION__"
 snapshot="agent-image.bak-$version"
 source_backup="agent/server.py.bak-$version"
 env_backup="agent.env.bak-$version"
+status_file="agent-restore.status"
+set_status() { printf '%s\n' "$1" > "$status_file"; }
+
+# Статус сразу пессимистичный: если шаг убьют, итог не будет «ok».
+set_status "failed start"
 if ! docker compose --profile agent config --services 2>/dev/null | grep -qx 'cv-agent'; then
+    set_status "ok none"
     echo "восстанавливаемый compose без сервиса cv-agent — агент не откатывается"
     exit 0
 fi
 if [ ! -s "$snapshot" ]; then
+    set_status "missing-snapshot"
     echo "ВНИМАНИЕ: агент НЕ откачен: снимка $snapshot нет (старый бэкап)." >&2
     echo "Сайты откачены, агент остался текущим." >&2
     echo "Вернуть вручную: docker tag <образ или тег> cv-site-cv-agent:latest && docker compose --profile agent up -d --force-recreate cv-agent" >&2
-    exit 0
+    exit 1
 fi
 snapshot_ref=$(head -n 1 "$snapshot")
 if ! docker image inspect "$snapshot_ref" >/dev/null 2>&1; then
+    set_status "failed image-not-found"
     echo "ВНИМАНИЕ: агент НЕ откачен: образ '$snapshot_ref' из снимка $snapshot не найден." >&2
     echo "Сайты откачены, агент остался текущим." >&2
-    exit 0
+    exit 1
 fi
 docker tag "$snapshot_ref" cv-site-cv-agent:latest
 if [ -f "$source_backup" ]; then
@@ -824,9 +851,20 @@ health_require_en="$require_en"
 echo "восстановление агента: снимок '$snapshot_ref', обязательный EN в health: $require_en"
 docker compose --profile agent up -d --force-recreate cv-agent
 docker compose ps cv-agent
+# Контейнер обязан работать на образе снимка, иначе «ok» было бы неправдой.
+snapshot_id=$(docker image inspect -f '{{.Id}}' "$snapshot_ref" 2>/dev/null || echo "")
+agent_id=$(docker inspect -f '{{.Image}}' cv-agent 2>/dev/null || echo "")
+if [ -z "$snapshot_id" ] || [ "$agent_id" != "$snapshot_id" ]; then
+    set_status "failed container-image"
+    echo "ВНИМАНИЕ: cv-agent на ${agent_id:-нет контейнера}, а снимок $snapshot_ref — ${snapshot_id:-образ не найден}." >&2
+    echo "Агент НЕ откачен, сайты остаются восстановленными." >&2
+    exit 1
+fi
 REMOTE
 )
+    script+=$'\n''set_status "failed health"'
     script+=$'\n'"$(agent_health_block)"
+    script+=$'\n''set_status "ok $snapshot_ref"'
     script+=$'\n''echo "агент восстановлен из $snapshot_ref"'
     printf '%s\n' "${script//__VERSION__/$version}"
 }
@@ -939,6 +977,10 @@ fi
 
 if ! cp /opt/mercurius/Caddyfile.new /opt/mercurius/Caddyfile; then
     rm -f /opt/mercurius/Caddyfile.new
+    stamp=$(date +%Y%m%d-%H%M%S)
+    safety="/opt/mercurius/Caddyfile.bak-pre-cp-failure-__VERSION__-$stamp"
+    cp -p /opt/mercurius/Caddyfile "$safety" 2>/dev/null || true
+    echo "страховочная копия текущего Caddyfile: $safety" >&2
     cp -p "/opt/mercurius/Caddyfile.bak-__VERSION__" /opt/mercurius/Caddyfile
     echo "запись Caddyfile сорвалась — восстановлен бэкап Caddyfile.bak-__VERSION__" >&2
     exit 1
@@ -954,15 +996,32 @@ remote_caddy_validate_deploy_script() {
     local script
     script=$(cat <<'REMOTE'
 set -euo pipefail
+current="/opt/mercurius/Caddyfile"
+backup="/opt/mercurius/Caddyfile.bak-__VERSION__"
 if ! docker exec mercurius-caddy caddy validate --config /etc/caddy/Caddyfile; then
-    cp -p "/opt/mercurius/Caddyfile.bak-__VERSION__" /opt/mercurius/Caddyfile
+    stamp=$(date +%Y%m%d-%H%M%S)
+    safety="/opt/mercurius/Caddyfile.bak-pre-validate-failure-__VERSION__-$stamp"
+    cp -p "$current" "$safety" 2>/dev/null || true
+    echo "страховочная копия текущего Caddyfile: $safety" >&2
+    # Файл целый (это новый Caddyfile), но если вне блоков визитки его успели
+    # поправить, возврат бэкапа затрёт чужую правку — тогда только вручную.
+    if ! python3 - "$current" "$backup" <<'PY'
+__CADDY_NON_CV_PY__
+PY
+    then
+        echo "Caddyfile не прошёл validate, но текст вне блоков визитки изменён — бэкап автоматически не возвращаю." >&2
+        echo "Верните вручную: diff -u $safety $backup, затем cp -p $backup $current; reload не выполнялся" >&2
+        exit 1
+    fi
+    cp -p "$backup" "$current"
     echo "Caddyfile не прошёл validate — возвращён бэкап Caddyfile.bak-__VERSION__; reload не выполнялся" >&2
     exit 1
 fi
 echo "caddy validate: ok"
 REMOTE
 )
-    printf '%s\n' "${script//__VERSION__/$VERSION}"
+    script="${script//__VERSION__/$VERSION}"
+    printf '%s\n' "${script//__CADDY_NON_CV_PY__/$(caddy_non_cv_python)}"
 }
 
 remote_caddy_validate_script() {
@@ -1296,44 +1355,125 @@ while read -r name image; do
     echo "образ $name: $actual_config — совпадает с $image из откаченного compose"
 done <<<"$expected"
 
-# Health через домен с тем же require_en, что и у восстановления агента.
-for host in cv.anvart.ru anwar.kz; do
-    if [ "$host" = "anwar.kz" ] && [ "$require_en" != 1 ]; then
-        continue
-    fi
-    health=$(curl -sS --max-time 15 --resolve "$host:443:127.0.0.1" "https://$host/api/agent/health") \
-        || fail "health $host недоступен"
-    if ! python3 -c '__HEALTH_PY__' "$health" "$require_en"; then
-        fail "health через $host отклонён"
-    fi
-    echo "health $host: ok"
-done
-
-if grep -q '^  cv-agent:' docker-compose.yml; then
-    snapshot="agent-image.bak-__VERSION__"
-    if [ -s "$snapshot" ]; then
-        ref=$(head -n 1 "$snapshot")
-        snapshot_id=$(docker image inspect -f '{{.Id}}' "$ref" 2>/dev/null || echo "")
-        agent_id=$(docker inspect -f '{{.Image}}' cv-agent 2>/dev/null || echo "")
-        # Итог по агенту печатается фактом, но не валит уже выполненный откат
-        # сайтов: восстановление агента — отдельный шаг со своим сообщением.
-        if [ -z "$snapshot_id" ]; then
-            echo "агент: НЕ откачен — образа '$ref' из снимка $snapshot на сервере нет" >&2
-        elif [ "$agent_id" != "$snapshot_id" ]; then
-            echo "агент: НЕ откачен — cv-agent на ${agent_id:-нет контейнера}, снимок $ref ($snapshot_id)" >&2
-        else
-            echo "агент: откачен, cv-agent работает на образе снимка $ref"
-        fi
-    else
-        echo "агент: НЕ откачен — снимка $snapshot нет, агент остался текущим" >&2
-    fi
-else
-    echo "агент: в откаченном compose нет cv-agent — агент не откатывается"
+status="missing"
+if [ -f agent-restore.status ]; then
+    status=$(head -n 1 agent-restore.status)
 fi
+agent_ok=0
+no_agent=0
+case "$status" in
+    "ok none") no_agent=1 ;;
+    ok*) agent_ok=1 ;;
+    *) agent_ok=0 ;;
+esac
+
+# Health через домен с тем же require_en, что и у восстановления агента.
+# Если агент не восстановлен, его health заведомо не тот: сайты и маршруты
+# уже проверены, а итог по агенту решает soft-шаг и main, не эта проверка.
+if [ "$agent_ok" -eq 1 ]; then
+    for host in cv.anvart.ru anwar.kz; do
+        if [ "$host" = "anwar.kz" ] && [ "$require_en" != 1 ]; then
+            continue
+        fi
+        health=$(curl -sS --max-time 15 --resolve "$host:443:127.0.0.1" "https://$host/api/agent/health") \
+            || fail "health $host недоступен"
+        if ! python3 -c '__HEALTH_PY__' "$health" "$require_en"; then
+            fail "health через $host отклонён"
+        fi
+        echo "health $host: ok"
+    done
+elif [ "$no_agent" -eq 1 ]; then
+    echo "health агента не проверялся: в откаченном compose нет cv-agent" >&2
+else
+    echo "health агента не проверялся: агент не восстановлен ($status)" >&2
+fi
+
+case "$status" in
+    "ok none")
+        echo "агент: в откаченном compose нет cv-agent — агент не откатывается"
+        ;;
+    ok*)
+        echo "агент: восстановление — $status"
+        ;;
+    missing-snapshot)
+        echo "агент: НЕ восстановлен — missing-snapshot (легаси-пара без снимка); сайты и маршруты проверены" >&2
+        ;;
+    failed*)
+        echo "агент: НЕ восстановлен — $status; сайты и маршруты проверены" >&2
+        ;;
+    *)
+        echo "агент: НЕ восстановлен — статус '$status'; сайты и маршруты проверены" >&2
+        ;;
+esac
 REMOTE
 )
     script="${script//__VERSION__/$ROLLBACK_VERSION}"
     printf '%s\n' "${script//__HEALTH_PY__/$(agent_health_python)}"
+}
+
+# Чтение статуса восстановления агента после soft-шага: нужен для итогового
+# сообщения об откате. Read-only, лок не нужен.
+remote_agent_status_script() {
+    cat <<'REMOTE'
+set -euo pipefail
+cd /opt/cv-site
+if [ -f agent-restore.status ]; then
+    head -n 1 agent-restore.status
+else
+    echo "missing"
+fi
+REMOTE
+}
+
+# Python для проверки «текст Caddyfile вне блоков визитки не менялся»:
+# аргументы — текущий файл и бэкап. Общий для аварийного restore и путей
+# сбоя cp/validate. Внутри нет одинарных кавычек: встраивается в bash как '…'.
+caddy_non_cv_python() {
+    cat <<'PY'
+import re
+import sys
+from pathlib import Path
+
+CV_HOSTS = {"cv.anvart.ru", "anwar.kz", "www.anwar.kz", "cv.anwar.kz"}
+HOST_RE = re.compile(r"^([A-Za-z0-9.*_-]+(?:\s*,\s*[A-Za-z0-9.*_-]+)*)\s*\{\s*$")
+
+def strip_cv_blocks(text):
+    kept = []
+    depth = 0
+    inside_cv = False
+    for line in text.splitlines():
+        if depth == 0:
+            match = HOST_RE.match(line)
+            inside_cv = bool(match) and set(host.strip() for host in match.group(1).split(",")) <= CV_HOSTS
+        if not inside_cv:
+            kept.append(line)
+        depth += line.count("{") - line.count("}")
+        if depth <= 0:
+            depth = 0
+            inside_cv = False
+    return "\n".join(kept)
+
+def normalized(text):
+    lines = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        lines.append(" ".join(stripped.split()))
+    return "\n".join(lines)
+
+try:
+    current = Path(sys.argv[1]).read_text(encoding="utf-8")
+    backup = Path(sys.argv[2]).read_text(encoding="utf-8")
+except OSError as error:
+    print("не удалось прочитать Caddyfile: " + str(error), file=sys.stderr)
+    raise SystemExit(1)
+
+if normalized(strip_cv_blocks(current)) != normalized(strip_cv_blocks(backup)):
+    print("Caddyfile вне блоков визитки изменён после бэкапа: откат затрёт n8n/mail/global", file=sys.stderr)
+    raise SystemExit(1)
+print("текст Caddyfile вне блоков визитки совпадает с бэкапом")
+PY
 }
 
 # Аварийное восстановление Caddyfile из бэкапа (on_error деплоя): убирает
@@ -1358,60 +1498,7 @@ safety="/opt/mercurius/Caddyfile.bak-pre-emergency-$version-$stamp"
 cp -p "$current" "$safety"
 echo "страховочная копия текущего Caddyfile: $safety"
 if ! python3 - "$current" "$backup" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-CV_HOSTS = {"cv.anvart.ru", "anwar.kz", "www.anwar.kz", "cv.anwar.kz"}
-HOST_RE = re.compile(r"^([A-Za-z0-9.*_-]+(?:\s*,\s*[A-Za-z0-9.*_-]+)*)\s*\{\s*$")
-
-def blocks(text):
-    found = []
-    depth = 0
-    current = None
-    for line in text.splitlines():
-        if depth == 0:
-            match = HOST_RE.match(line)
-            if not match:
-                continue
-            current = {"hosts": [host.strip() for host in match.group(1).split(",")], "lines": []}
-            found.append(current)
-        current["lines"].append(line)
-        depth += line.count("{") - line.count("}")
-        if depth <= 0:
-            depth = 0
-            current = None
-    return found
-
-def normalized(block):
-    lines = []
-    for line in block["lines"]:
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        lines.append(" ".join(stripped.split()))
-    return "\n".join(lines)
-
-def non_cv(text):
-    result = {}
-    for block in blocks(text):
-        if set(block["hosts"]) <= CV_HOSTS:
-            continue
-        result[tuple(sorted(set(block["hosts"])))] = normalized(block)
-    return result
-
-current_non_cv = non_cv(Path(sys.argv[1]).read_text(encoding="utf-8"))
-backup_non_cv = non_cv(Path(sys.argv[2]).read_text(encoding="utf-8"))
-changed = sorted(key for key in current_non_cv if key in backup_non_cv and current_non_cv[key] != backup_non_cv[key])
-added = sorted(key for key in current_non_cv if key not in backup_non_cv)
-if changed or added:
-    for key in changed:
-        print("блок " + ", ".join(key) + " изменён после бэкапа", file=sys.stderr)
-    for key in added:
-        print("блок " + ", ".join(key) + " добавлен после бэкапа", file=sys.stderr)
-    print("аварийное восстановление затрёт правку n8n/mail — Caddyfile не изменён", file=sys.stderr)
-    raise SystemExit(1)
-print("не-CV блоки совпадают с бэкапом")
+__CADDY_NON_CV_PY__
 PY
 then
     echo "Caddyfile НЕ возвращён из $backup: после бэкапа правили не-CV блоки." >&2
@@ -1432,7 +1519,8 @@ else
 fi
 REMOTE
 )
-    printf '%s\n' "${script//__VERSION__/$VERSION}"
+    script="${script//__VERSION__/$VERSION}"
+    printf '%s\n' "${script//__CADDY_NON_CV_PY__/$(caddy_non_cv_python)}"
 }
 
 remote_emergency_compose_restore_script() {
@@ -1506,6 +1594,14 @@ step_local() {
 step_ssh() {
     STEP_LABELS+=("$1")
     STEP_KINDS+=("ssh")
+    STEP_BODIES+=("$2")
+}
+
+# Soft-шаг: сбой не прерывает план и не вызывает on_error; код запоминается
+# для итогового статуса. Используется восстановлением агента в откате.
+step_ssh_soft() {
+    STEP_LABELS+=("$1")
+    STEP_KINDS+=("ssh_soft")
     STEP_BODIES+=("$2")
 }
 
@@ -1601,6 +1697,8 @@ build_rollback_plan() {
     AGENT_TOUCH_INDEX=-1
     LOCK_TAKEN=0
     LOCK_INDEX=-1
+    AGENT_RESTORE_INDEX=-1
+    AGENT_RESTORE_CODE=0
     RUN_ID="$$-$(date +%s)"
 
     if [[ -z $ROLLBACK_VERSION ]]; then
@@ -1625,19 +1723,20 @@ build_rollback_plan() {
         "$(remote_rollback_check_script)"
     step_ssh "Страховочные копии текущих файлов и восстановление бэкапов версии $ROLLBACK_VERSION" \
         "$(remote_restore_backups_script)"
-    # Сначала сайты, потом агент: health восстановленного агента может требовать
-    # английский корпус, а его отдаёт cv-site-en из откаченного compose. Обратный
-    # порядок блокировал бы возврат EN на состоянии без поднятого EN.
+    # Сначала сайты и маршруты, потом агент: health восстановленного агента может
+    # требовать английский корпус, а его отдаёт cv-site-en из откаченного compose.
     step_ssh "Проверка откаченного compose и подъём сервисов (с cv-site-en или без)" \
         "$(remote_rollback_up_script)"
-    step_ssh "Восстановление агента из снимка agent-image.bak-$ROLLBACK_VERSION (health с EN по compose и Caddy)" \
-        "$(remote_agent_restore_script "$ROLLBACK_VERSION")"
     step_ssh "Проверка Caddyfile (caddy validate)" \
         "$(remote_caddy_validate_script)"
     step_ssh "Перезагрузка Caddy (caddy reload, не restart)" \
         "$(remote_caddy_reload_script)"
     step_ssh "Остановка cv-site-en, только если его нет в откаченном compose (после reload)" \
         "$(remote_stop_en_script)"
+    # Soft: сбой агента не прерывает уже выполненный возврат сайтов и маршрутов.
+    step_ssh_soft "Восстановление агента из снимка agent-image.bak-$ROLLBACK_VERSION (soft: сбой не прерывает откат сайтов)" \
+        "$(remote_agent_restore_script "$ROLLBACK_VERSION")"
+    AGENT_RESTORE_INDEX=$((${#STEP_BODIES[@]} - 1))
     step_ssh "Проверка доменов, языка страницы, образов контейнеров и health через --resolve 127.0.0.1" \
         "$(remote_verify_rollback_script)"
     step_ssh "Снятие блокировки /opt/cv-site/.deploy.lock (RUN_ID $RUN_ID)" \
@@ -1691,8 +1790,8 @@ print_rollback_header() {
         "$REMOTE_CV" "$ROLLBACK_VERSION" "$ROLLBACK_VERSION" "$ROLLBACK_VERSION" "$ROLLBACK_VERSION"
     printf '\n  шаги: взять блокировку → скачать бэкапы локально и проверить пару rollback_guard.py →\n'
     printf '        проверить бэкапы и образы на сервере → страховочные копии и возврат бэкапов →\n'
-    printf '        поднять сайты из бэкапа → восстановить агента из снимка (health с EN, если он в compose и Caddy) →\n'
-    printf '        validate и reload Caddy → остановить cv-site-en, только если его нет в бэкапе →\n'
+    printf '        поднять сайты из бэкапа → validate и reload Caddy → остановить cv-site-en, только если его нет в бэкапе →\n'
+    printf '        мягко восстановить агента (сбой не прерывает сайты; статус в agent-restore.status) →\n'
     printf '        проверить домены, язык EN, образы контейнеров и health (--resolve) → снять блокировку\n'
 }
 
@@ -1711,7 +1810,7 @@ print_plan() {
             local)
                 printf '  $ %s\n' "${STEP_BODIES[$i]}"
                 ;;
-            ssh)
+            ssh | ssh_soft)
                 printf "  $ ssh %s bash -s <<'REMOTE'\n" "$SERVER"
                 while IFS= read -r line; do
                     printf '  | %s\n' "$line"
@@ -1723,7 +1822,7 @@ print_plan() {
 }
 
 execute_plan() {
-    local i kind
+    local i kind soft_code
     for i in "${!STEP_BODIES[@]}"; do
         kind="${STEP_KINDS[$i]}"
         CURRENT_STEP="${STEP_LABELS[$i]}"
@@ -1753,6 +1852,23 @@ execute_plan() {
                 printf "ssh %s bash -s\n" "$SERVER"
                 ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' <<<"${STEP_BODIES[$i]}"
                 ;;
+            ssh_soft)
+                # Код soft-шага не должен уйти в ERR-ловушку: команда стоит
+                # в условии if, поэтому set -e и on_error её не видят.
+                printf "ssh %s bash -s (soft)\n" "$SERVER"
+                soft_code=0
+                if ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' <<<"${STEP_BODIES[$i]}"; then
+                    soft_code=0
+                else
+                    soft_code=$?
+                fi
+                if [[ $i -eq $AGENT_RESTORE_INDEX ]]; then
+                    AGENT_RESTORE_CODE=$soft_code
+                fi
+                if [[ $soft_code -ne 0 ]]; then
+                    printf 'soft-шаг завершился с кодом %d — план продолжен\n' "$soft_code" >&2
+                fi
+                ;;
             *)
                 die "неизвестный вид шага: $kind"
                 ;;
@@ -1778,6 +1894,16 @@ on_error() {
             if ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' \
                 <<<"$(remote_emergency_compose_restore_script)"; then
                 printf 'docker-compose.yml восстановлен из точного бэкапа.\n' >&2
+                # Возврат файла без подъёма контейнеров оставил бы сайты на новых
+                # образах; поднимаем старые, пока Caddy ещё не переключён обратно.
+                printf 'Поднимаю старые сайты из восстановленного compose…\n' >&2
+                if ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' \
+                    <<<"$(remote_rollback_up_script)"; then
+                    printf 'Старые сайты подняты из docker-compose.yml.bak-%s.\n' "$VERSION" >&2
+                else
+                    printf 'Не удалось поднять старые сайты: docker compose up -d по docker-compose.yml.bak-%s.\n' \
+                        "$VERSION" >&2
+                fi
             else
                 printf 'Не удалось вернуть docker-compose.yml автоматически: верните вручную из %s.\n' \
                     "docker-compose.yml.bak-$VERSION" >&2
@@ -1795,13 +1921,15 @@ on_error() {
             fi
         fi
         if [[ $AGENT_TOUCHED -eq 1 ]]; then
-            printf 'Восстанавливаю агента из снимка agent-image.bak-%s…\n' "$VERSION" >&2
+            # Soft: сбой агента не должен отменять уже возвращённые сайты и маршруты.
+            printf 'Мягко восстанавливаю агента из снимка agent-image.bak-%s (сбой не прервёт возврат сайтов)…\n' \
+                "$VERSION" >&2
             if ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' \
                 <<<"$(remote_agent_restore_script "$VERSION")"; then
-                printf 'Шаг восстановления агента выполнен; откачен он или нет — сказано выше.\n' >&2
+                printf 'Агент восстановлен; статус записан в /opt/cv-site/agent-restore.status.\n' >&2
             else
-                printf 'Не удалось восстановить агента автоматически: снимок %s, исходники %s и %s.\n' \
-                    "agent-image.bak-$VERSION" "agent/server.py.bak-$VERSION" "agent.env.bak-$VERSION" >&2
+                printf 'Агент НЕ восстановлен (см. /opt/cv-site/agent-restore.status); сайты и маршруты возвращены.\n' >&2
+                printf 'Полный откат с повтором агента: bash tools/deploy.sh --rollback %s --yes\n' "$VERSION" >&2
             fi
         else
             printf 'Агент не менялся — восстановление не требуется.\n' >&2
@@ -1934,10 +2062,25 @@ main() {
             trap on_error ERR
             execute_plan
             trap - ERR
-            printf '\nОткат версии %s завершён.\n' "$ROLLBACK_VERSION"
+            # Статус читается отдельным read-only ssh: лок уже снят, изменений нет.
+            agent_status=$(ssh "${SSH_OPTS[@]}" "$SERVER" 'bash -s' \
+                <<<"$(remote_agent_status_script)" 2>/dev/null || true)
             case "$WORK" in
                 */cv-site-rollback-*) rm -rf "$WORK" ;;
             esac
+            if [[ $AGENT_RESTORE_CODE -ne 0 ]]; then
+                printf '\nОткат завершён частично: сайты и маршруты восстановлены и проверены, агент — %s.\n' \
+                    "${agent_status:-НЕ восстановлен (статус не прочитан)}" >&2
+                printf 'Агент не восстановлен: смотрите /opt/cv-site/agent-restore.status и шаг восстановления.\n' >&2
+                exit 1
+            fi
+            if [[ $agent_status == "ok none" ]]; then
+                printf '\nОткат версии %s завершён: сайты и маршруты восстановлены; агента в откаченном compose нет.\n' \
+                    "$ROLLBACK_VERSION"
+                exit 0
+            fi
+            printf '\nОткат версии %s завершён: сайты и маршруты восстановлены, агент восстановлен.\n' \
+                "$ROLLBACK_VERSION"
             exit 0
             ;;
     esac

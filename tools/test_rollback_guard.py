@@ -148,6 +148,34 @@ class GuardTest(unittest.TestCase):
         self.assertIn("n8n.anvart.ru", done.stderr)
         self.assertIn("затрёт правку n8n/mail", done.stderr)
 
+    def test_global_option_change_is_blocked(self) -> None:
+        """Глобальные опции Caddy не распознаются как блок и не должны теряться."""
+        compose = self.write("compose.yml", COMPOSE_FULL)
+        caddy = self.write("Caddyfile.bak", CADDY_FULL)
+        current = self.write("Caddyfile", "{\n    email admin@example.com\n}\n\n" + CADDY_FULL)
+        done = self.run_guard(*self.args(compose, caddy, current))
+        self.assertEqual(done.returncode, 1, done.stderr + done.stdout)
+        self.assertIn("вне блоков визитки", done.stderr)
+
+    def test_https_host_added_is_blocked(self) -> None:
+        """Блок с https://-хостом не ловится HOST_RE, но его удаление — потеря."""
+        compose = self.write("compose.yml", COMPOSE_FULL)
+        caddy = self.write("Caddyfile.bak", CADDY_FULL)
+        current = self.write("Caddyfile", CADDY_FULL + "\nhttps://another.anwar.kz {\n    respond \"x\" 200\n}\n")
+        done = self.run_guard(*self.args(compose, caddy, current))
+        self.assertEqual(done.returncode, 1, done.stderr + done.stdout)
+        self.assertIn("вне блоков визитки", done.stderr)
+
+    def test_removed_mail_block_is_blocked(self) -> None:
+        """Удалённый из текущего файла блок mail откат вернул бы из бэкапа."""
+        compose = self.write("compose.yml", COMPOSE_FULL)
+        caddy = self.write("Caddyfile.bak", CADDY_FULL)
+        current = self.write("Caddyfile", CADDY_FULL.replace(
+            'mail.anwar.kz {\n    respond "mail" 200\n}\n\n', ""))
+        done = self.run_guard(*self.args(compose, caddy, current))
+        self.assertEqual(done.returncode, 1, done.stderr + done.stdout)
+        self.assertIn("вне блоков визитки", done.stderr)
+
     def test_cv_block_change_is_allowed(self) -> None:
         """CV-блоки откатываются намеренно: их расхождение не блокирует откат."""
         compose = self.write("compose.yml", COMPOSE_FULL)

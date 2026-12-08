@@ -16,7 +16,9 @@
      совпадать по нормализованному тексту: блок с теми же хостами, изменённый
      после бэкапа, означает, что откат затрёт правку n8n/mail. CV-блоки не
      сравниваются — их и откатываем.
-  4. Если в compose-бэкапе есть `cv-agent`, файл `--agent-image` должен быть
+  4. Весь текст вне CV-блоков (глобальные опции, `https://`-хосты, удалённые
+     блоки) должен совпадать: иначе откат затрёт правку n8n/mail/global.
+  5. Если в compose-бэкапе есть `cv-agent`, файл `--agent-image` должен быть
      непустым. По умолчанию это предупреждение (легаси-пары 1232/1238/1245
      созданы до фикса), с `--require-agent-snapshot` — ошибка.
 
@@ -133,6 +135,41 @@ def non_cv_blocks(blocks: list[dict]) -> dict[tuple[str, ...], dict]:
     }
 
 
+def strip_cv_blocks(text: str) -> str:
+    """Текст Caddyfile без блоков визитки: глобальные опции и чужие сайты.
+
+    Удаляется блок целиком, если все его хосты — CV-хосты. Всё остальное
+    (глобальные опции, `https://`-хосты, n8n, mail, новые блоки) остаётся.
+    """
+    kept: list[str] = []
+    depth = 0
+    inside_cv = False
+    for line in text.splitlines():
+        if depth == 0:
+            match = HOST_RE.match(line)
+            inside_cv = bool(match) and set(
+                host.strip() for host in match.group(1).split(",")
+            ) <= CV_HOSTS
+        if not inside_cv:
+            kept.append(line)
+        depth += line.count("{") - line.count("}")
+        if depth <= 0:
+            depth = 0
+            inside_cv = False
+    return "\n".join(kept)
+
+
+def normalized_text(text: str) -> str:
+    """Нормализация текста: без отступов, пустых строк и комментариев."""
+    lines: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        lines.append(" ".join(stripped.split()))
+    return "\n".join(lines)
+
+
 def hosts_of(blocks: list[dict]) -> list[str]:
     seen: list[str] = []
     for block in blocks:
@@ -237,6 +274,15 @@ def main(argv: list[str] | None = None) -> int:
                 "блок " + ", ".join(key) + " изменён после бэкапа: "
                 "откат затрёт правку n8n/mail"
             )
+
+    # Весь текст вне CV-блоков: глобальные опции, https://-хосты, удалённые
+    # блоки. Per-block проверки выше дают точное сообщение, эта — страхует
+    # всё, что не распозналось как блок.
+    if normalized_text(strip_cv_blocks(current_text)) != normalized_text(strip_cv_blocks(backup_text)):
+        problems.append(
+            "Caddyfile вне блоков визитки изменён после бэкапа: "
+            "откат затрёт n8n/mail/global"
+        )
 
     print("снимок образа агента: " + snapshot_state)
     if "cv-agent" in services:
