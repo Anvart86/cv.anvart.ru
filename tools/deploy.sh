@@ -912,7 +912,7 @@ REDIRECTS = (
     "    }\n"
 )
 ANWAR_BLOCK = (
-    "anwar.kz, www.anwar.kz {\n"
+    "anwar.kz {\n"
     + REDIRECTS
     + "    handle /api/agent* {\n"
     "        reverse_proxy cv-agent:8080\n"
@@ -922,55 +922,86 @@ ANWAR_BLOCK = (
     "    }\n"
     "}\n"
 )
+# www — отдельный блок с 301: один канонический адрес вместо двух копий сайта.
+WWW_BLOCK = (
+    "www.anwar.kz {\n"
+    "    redir https://anwar.kz{uri} permanent\n"
+    "}\n"
+)
 CV_REDIRECT_BLOCK = (
     "cv.anwar.kz {\n"
     "    redir https://anwar.kz{uri} permanent\n"
     "}\n"
 )
 
-patterns = [
-    (re.compile(r"^anwar\.kz,\s*www\.anwar\.kz\s*\{\s*$"), False),
-    (re.compile(r"^anwar\.kz,\s*www\.anwar\.kz,\s*cv\.anwar\.kz\s*\{\s*$"), True),
-]
-start = None
-legacy = False
-for i, line in enumerate(lines):
-    for pattern, is_legacy in patterns:
-        if pattern.match(line):
-            start, legacy = i, is_legacy
-            break
-    if start is not None:
-        break
-if start is None:
-    raise SystemExit("в Caddyfile нет блока 'anwar.kz, www.anwar.kz { ... }'")
+HOST_RE = re.compile(r"^([A-Za-z0-9.*_-]+(?:\s*,\s*[A-Za-z0-9.*_-]+)*)\s*\{\s*$")
 
-depth = 0
-end = start
-while end < len(lines):
-    depth += lines[end].count("{") - lines[end].count("}")
-    end += 1
-    if depth == 0:
-        break
-if depth != 0:
-    raise SystemExit("блок anwar.kz не закрыт — Caddyfile не изменён")
 
-current = "".join(lines[start:end])
-required = (
-    "reverse_proxy cv-site-en:80",
-    "handle /automation.html",
-    "redir https://cv.anvart.ru/automation.html permanent",
-    "handle /cv-tukhvatullin.pdf",
-    "redir https://cv.anvart.ru/cv-tukhvatullin.pdf permanent",
-)
+def site_blocks(items):
+    """Блоки сайтов: start/end и список хостов. Глубина считается по скобкам."""
+    found = []
+    depth = 0
+    start = None
+    hosts = None
+    for index, line in enumerate(items):
+        if depth == 0 and start is None:
+            match = HOST_RE.match(line.rstrip("\n"))
+            if match:
+                start = index
+                hosts = [host.strip() for host in match.group(1).split(",")]
+        if start is not None:
+            depth += line.count("{") - line.count("}")
+            if depth == 0:
+                found.append({"start": start, "end": index + 1, "hosts": hosts})
+                start = None
+    return found
+
+
+def block_text(items, block):
+    return "".join(items[block["start"]:block["end"]])
+
+
+def normalized(value):
+    return "\n".join(line.strip() for line in value.splitlines() if line.strip())
+
+
+found = site_blocks(lines)
+anwar = next((block for block in found if "anwar.kz" in block["hosts"]), None)
+if anwar is None:
+    raise SystemExit("в Caddyfile нет блока anwar.kz — файл не изменён")
+www = next((block for block in found if block["hosts"] == ["www.anwar.kz"]), None)
 has_cv_redirect = re.search(r"(?m)^cv\.anwar\.kz\s*\{\s*$", text) is not None
-if not legacy and all(item in current for item in required) and has_cv_redirect:
-    print("Caddyfile уже направляет anwar.kz на cv-site-en и отдаёт редиректы старых ссылок")
+
+if (
+    anwar["hosts"] == ["anwar.kz"]
+    and normalized(block_text(lines, anwar)) == normalized(ANWAR_BLOCK)
+    and www is not None
+    and normalized(block_text(lines, www)) == normalized(WWW_BLOCK)
+    and has_cv_redirect
+):
+    print("Caddyfile уже отдаёт anwar.kz с cv-site-en, редиректы старых ссылок и 301 с www настроены")
     raise SystemExit(0)
 
-replacement = ANWAR_BLOCK + (("\n" + CV_REDIRECT_BLOCK) if legacy else "")
-lines[start:end] = [replacement]
-new_text = "".join(lines)
-if not legacy and not has_cv_redirect:
+result = []
+index = 0
+while index < len(lines):
+    block = next((item for item in found if item["start"] == index), None)
+    if block is None:
+        result.append(lines[index])
+        index += 1
+        continue
+    if block is anwar:
+        result.append(ANWAR_BLOCK)
+        if www is None:
+            result.append("\n" + WWW_BLOCK)
+    elif block is www:
+        result.append(WWW_BLOCK)
+    else:
+        result.append(block_text(lines, block))
+    index = block["end"]
+
+new_text = "".join(result)
+if not re.search(r"(?m)^cv\.anwar\.kz\s*\{\s*$", new_text):
     new_text = new_text.rstrip("\n") + "\n\n" + CV_REDIRECT_BLOCK
 
 # Caddyfile смонтирован в контейнер отдельным файлом: замена inode (rename)
@@ -1006,7 +1037,7 @@ if ! cp /opt/mercurius/Caddyfile.new /opt/mercurius/Caddyfile; then
     exit 1
 fi
 rm -f /opt/mercurius/Caddyfile.new
-echo "Caddyfile обновлён: anwar.kz → cv-site-en, редиректы /automation.html и /cv-tukhvatullin.pdf на cv.anvart.ru"
+echo "Caddyfile обновлён: anwar.kz → cv-site-en, 301 с www.anwar.kz, редиректы /automation.html и /cv-tukhvatullin.pdf на cv.anvart.ru"
 REMOTE
 )
     printf '%s\n' "${script//__VERSION__/$VERSION}"
@@ -1081,9 +1112,12 @@ case "$body" in
     *) fail "anwar.kz не отдаёт английскую страницу (нет lang=en)" ;;
 esac
 
-www=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --resolve www.anwar.kz:443:127.0.0.1 https://www.anwar.kz/)
+www=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 --resolve www.anwar.kz:443:127.0.0.1 https://www.anwar.kz/)
 echo "https://www.anwar.kz/ (--resolve 127.0.0.1) → $www"
-[ "$www" = "200" ] || fail "www.anwar.kz отвечает $www, ожидался 200"
+case "$www" in
+    301\ https://anwar.kz*) ;;
+    *) fail "www.anwar.kz должен редиректить 301 на anwar.kz, получено: $www" ;;
+esac
 
 ru=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --resolve cv.anvart.ru:443:127.0.0.1 https://cv.anvart.ru/)
 echo "https://cv.anvart.ru/ (--resolve 127.0.0.1) → $ru"
@@ -1344,9 +1378,12 @@ if [ "$require_en" = 1 ]; then
         *'lang="en"'*) ;;
         *) fail "anwar.kz отвечает 200, но в теле нет lang=en — английская страница не подтверждена" ;;
     esac
-    www=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --resolve www.anwar.kz:443:127.0.0.1 https://www.anwar.kz/)
+    www=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 --resolve www.anwar.kz:443:127.0.0.1 https://www.anwar.kz/)
     echo "https://www.anwar.kz/ (--resolve 127.0.0.1) → $www"
-    [ "$www" = "200" ] || fail "www.anwar.kz отвечает $www, ожидался 200"
+    case "$www" in
+        301\ https://anwar.kz*) ;;
+        *) fail "www.anwar.kz должен редиректить 301 на anwar.kz, получено: $www" ;;
+    esac
     echo "откат контента подтверждён: anwar.kz отдаёт английскую страницу с lang=en"
 else
     anwar_code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --resolve anwar.kz:443:127.0.0.1 https://anwar.kz/)

@@ -39,7 +39,7 @@ import re
 import sys
 from pathlib import Path
 
-# Строка хоста Caddy в начале файла: `anwar.kz, www.anwar.kz {`.
+# Строка хоста Caddy в начале файла: `www.anwar.kz {` или список через запятую.
 HOST_RE = re.compile(r"^([A-Za-z0-9.*_-]+(?:\s*,\s*[A-Za-z0-9.*_-]+)*)\s*\{\s*$")
 UPSTREAM_RE = re.compile(r"\breverse_proxy\s+([^\s{]+)")
 
